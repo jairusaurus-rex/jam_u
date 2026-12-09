@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using StudentRegistration.Api.UseCases.Interfaces;
 
 namespace StudentRegistration.Api.UseCases;
