@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using StudentRegistration.Api.Data;
+using StudentRegistration.Api.DbAccess;
 using StudentRegistration.Api.DbAccess.Interfaces;
+using StudentRegistration.Api.UseCases;
 using StudentRegistration.Api.UseCases.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);

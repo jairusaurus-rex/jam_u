@@ -1,5 +1,6 @@
-using StudentRegistration.Api.DbAccess;
+using StudentRegistration.Api.DbAccess.Interfaces;
 using StudentRegistration.Api.DTOs;
+using StudentRegistration.Api.UseCases.Interfaces;
 
 namespace StudentRegistration.Api.UseCases;
 
