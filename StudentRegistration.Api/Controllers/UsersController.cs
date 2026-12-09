@@ -8,9 +8,9 @@ namespace StudentRegistration.Api.Controllers;
 [Route("api/[controller]")]
 public sealed class UsersController : ControllerBase
 {
-    private readonly GetAllUsersUseCase _getAllUsers;
+    private readonly IGetAllUsersUseCase _getAllUsers;
 
-    public UsersController(GetAllUsersUseCase getAllUsers)
+    public UsersController(IGetAllUsersUseCase getAllUsers)
     {
         _getAllUsers = getAllUsers;
     }

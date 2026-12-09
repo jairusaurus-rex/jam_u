@@ -14,7 +14,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<StudentRegistrationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddScoped<IUserDbAccess, UserDbAccess>();
-builder.Services.AddScoped<GetAllUsersUseCase>();
+builder.Services.AddScoped<IGetAllUsersUseCase, GetAllUsersUseCase>();
 
 var app = builder.Build();
 

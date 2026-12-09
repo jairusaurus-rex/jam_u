@@ -3,7 +3,7 @@ using StudentRegistration.Api.DTOs;
 
 namespace StudentRegistration.Api.UseCases;
 
-public sealed class GetAllUsersUseCase
+public sealed class GetAllUsersUseCase : IGetAllUsersUseCase
 {
     private readonly IUserDbAccess _users;
 
