@@ -16,8 +16,8 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType<IReadOnlyList<UserResponse>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<UserResponse>>> GetAll(
+    [ProducesResponseType<IReadOnlyList<UserDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<UserDto>>> GetAll(
         CancellationToken cancellationToken)
     {
         var users = await _getAllUsers.ExecuteAsync(cancellationToken);

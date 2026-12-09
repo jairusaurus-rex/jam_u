@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using StudentRegistration.Api.Data;
 using StudentRegistration.Api.DbAccess.Interfaces;
+using StudentRegistration.Api.DTOs;
 
 namespace StudentRegistration.Api.DbAccess;
 
@@ -13,16 +14,18 @@ public sealed class UserDbAccess : IUserDbAccess
         _dbContext = dbContext;
     }
 
-    public async Task<IReadOnlyList<UserRecord>> GetAllAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<UserDto>> GetAllAsync(CancellationToken cancellationToken)
     {
         return await _dbContext.Users
             .AsNoTracking()
             .OrderBy(user => user.Id)
-            .Select(user => new UserRecord(
-                user.Id,
-                user.FirstName,
-                user.LastName,
-                user.Email))
+            .Select(user => new UserDto
+            {
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email
+            })
             .ToListAsync(cancellationToken);
     }
 }

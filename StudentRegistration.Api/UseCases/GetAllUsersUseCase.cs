@@ -13,16 +13,9 @@ public sealed class GetAllUsersUseCase : IGetAllUsersUseCase
         _users = users;
     }
 
-    public async Task<IReadOnlyList<UserResponse>> ExecuteAsync(
+    public Task<IReadOnlyList<UserDto>> ExecuteAsync(
         CancellationToken cancellationToken)
     {
-        var users = await _users.GetAllAsync(cancellationToken);
-        return users
-            .Select(user => new UserResponse(
-                user.Id,
-                user.FirstName,
-                user.LastName,
-                user.Email))
-            .ToArray();
+        return _users.GetAllAsync(cancellationToken);
     }
 }
