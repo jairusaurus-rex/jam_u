@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using StudentRegistration.Api.Data;
+using StudentRegistration.Api.DbAccess;
+using StudentRegistration.Api.UseCases;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<StudentRegistrationDbContext>(options =>
     options.UseSqlServer(connectionString));
+builder.Services.AddScoped<IUserDbAccess, UserDbAccess>();
+builder.Services.AddScoped<GetAllUsersUseCase>();
 
 var app = builder.Build();
 
