@@ -20,7 +20,7 @@ public static class DatabaseServiceCollectionExtensions
         services.AddDbContext<StudentRegistrationDbContext>(
             options => options.UseSqlServer(connectionString));
         services.AddScoped<IUserDbAccess, UserDbAccess>();
-
+        services.AddScoped<ICourseDbAccess, CourseDbAccess>();
         return services;
     }
 }
