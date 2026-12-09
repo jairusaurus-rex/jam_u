@@ -17,9 +17,30 @@ public sealed class CoursesController : ControllerBase
 
     [HttpGet("{userId}")]
     [ProducesResponseType<IEnumerable<CourseListDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<CourseListDto>>> GetCoursesByUserId(int userId)
     {
-        var courses = await _getCoursesByUserId.GetCoursesByUserIdAsync(userId);
-        return Ok(courses);
+        if (userId <= 0)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Invalid user ID.",
+                Detail = "The user ID must be a positive integer."
+            });
+        }
+
+        try
+        {
+            var courses = await _getCoursesByUserId.GetCoursesByUserIdAsync(userId);
+            return Ok(courses);
+        }
+        catch (Exception)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status500InternalServerError,
+                title: "Unable to retrieve courses.");
+        }
     }
 }
