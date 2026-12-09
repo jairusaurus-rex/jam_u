@@ -23,5 +23,5 @@ public sealed class UserDbAccess : IUserDbAccess
                 user.LastName,
                 user.Email))
             .ToListAsync(cancellationToken);
-    }what
+    }
 }
