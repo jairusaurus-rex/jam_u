@@ -1,6 +1,6 @@
 using StudentRegistration.Api.DTOs;
 
-namespace StudentRegistration.Api.UseCases;
+namespace StudentRegistration.Api.UseCases.Interfaces;
 
 public interface IGetAllUsersUseCase
 {

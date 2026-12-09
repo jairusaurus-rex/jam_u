@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using StudentRegistration.Api.Data;
+using StudentRegistration.Api.DbAccess.Interfaces;
 
 namespace StudentRegistration.Api.DbAccess;
 

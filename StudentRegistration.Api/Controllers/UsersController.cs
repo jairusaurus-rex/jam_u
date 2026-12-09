@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using StudentRegistration.Api.DTOs;
-using StudentRegistration.Api.UseCases;
+using StudentRegistration.Api.UseCases.Interfaces;
 
 namespace StudentRegistration.Api.Controllers;
 

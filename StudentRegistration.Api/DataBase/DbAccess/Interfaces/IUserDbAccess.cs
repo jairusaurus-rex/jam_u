@@ -1,4 +1,4 @@
-namespace StudentRegistration.Api.DbAccess;
+namespace StudentRegistration.Api.DbAccess.Interfaces;
 
 public interface IUserDbAccess
 {
