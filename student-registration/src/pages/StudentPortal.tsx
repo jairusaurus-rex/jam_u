@@ -59,7 +59,7 @@ export const StudentPortal = () => {
         <p className="text-slate-600 dark:text-slate-300">No courses found.</p>
       )}
       {!isLoading && !error && courses.length > 0 && (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course, index) => (
             <CourseCard
               key={`${course.id}-${course.year}-${course.semester}-${course.startDate ?? 'undated'}-${index}`}
