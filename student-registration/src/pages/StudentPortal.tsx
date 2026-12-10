@@ -8,18 +8,10 @@ import { CourseCard } from '../components/CourseCard'
 import { getCoursesByUserId } from '../services/coursesService'
 import type { Course } from '../types/Course'
 
-const semesters = [
-  'All',
-  ...Array.from({ length: 6 }, (_, index) => 2025 + index).flatMap((year) => [
-    `Spring ${year}`,
-    `Summer ${year}`,
-    `Fall ${year}`,
-  ]),
-]
-
 export const StudentPortal = () => {
   const userId = 1
   const [courses, setCourses] = useState<Course[]>([])
+  const [semesters, setSemesters] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -30,6 +22,16 @@ export const StudentPortal = () => {
       .then((loadedCourses) => {
         if (isActive) {
           setCourses(loadedCourses)
+          setSemesters((currentSemesters) => {
+            if (currentSemesters.length > 0) {
+              return currentSemesters
+            }
+
+            const courseSemesters = new Set(
+              loadedCourses.map((course) => `${course.semester} ${course.year}`),
+            )
+            return ['All', ...courseSemesters]
+          })
         }
       })
       .catch((requestError: unknown) => {
