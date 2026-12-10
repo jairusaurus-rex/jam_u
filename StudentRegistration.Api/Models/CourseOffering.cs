@@ -7,6 +7,8 @@ public partial class CourseOffering
 {
     public int Id { get; set; }
 
+    public DateOnly? StartDate { get; set; }
+
     public string Semester { get; set; } = null!;
 
     public int Year { get; set; }
