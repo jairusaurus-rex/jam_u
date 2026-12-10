@@ -17,14 +17,13 @@ public sealed class CourseDbAccess : ICourseDbAccess
     public async Task<IEnumerable<CourseListDto>> GetByUserIdAsync(int userId)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var courses = await _dbContext.Courses
+        var offerings = await _dbContext.CourseOfferings
             .AsNoTracking()
-            .Include(course => course.PrerequisiteCourses)
-            .Include(course => course.CourseOfferings
-                .Where(courseOffering =>
-                    courseOffering.StartDate > today ||
-                    courseOffering.StudentCourses.Any(studentCourse => studentCourse.UserId == userId)))
-            .ThenInclude(courseOffering => courseOffering.StudentCourses
+                .Where(co =>
+                    co.StartDate > today ||
+                    co.StudentCourses.Any(studentCourse => studentCourse.UserId == userId))
+            .Include(co => co.Course)
+            .Include(co => co.StudentCourses
                 .Where(studentCourse => studentCourse.UserId == userId)
                 .OrderByDescending(studentCourse => studentCourse.CreatedAt)
                 .ThenByDescending(studentCourse => studentCourse.Id)
@@ -32,14 +31,18 @@ public sealed class CourseDbAccess : ICourseDbAccess
             .ThenInclude(studentCourse => studentCourse.Status)
             .ToListAsync();
 
-        return courses.Select(course => new CourseListDto
+        return offerings.Select(offering => new CourseListDto
         {
-            Id = course.Id,
-            Name = course.Name,
-            CourseNumber = course.CourseNumber,
-            Department = course.Department,
-            Description = course.Description ?? string.Empty,
-            Prerequisites = course.PrerequisiteCourses
+            Id = offering.Course.Id,
+            Name = offering.Course.Name,
+            CourseNumber = offering.Course.CourseNumber,
+            Department = offering.Course.Department,
+            Description = offering.Course.Description ?? string.Empty,
+            Semester = offering.Semester,
+            StartDate = offering.StartDate,
+            Year = offering.Year,
+            Status = offering.StudentCourses.FirstOrDefault()?.Status?.Name ?? "",
+            Prerequisites = offering.Course.PrerequisiteCourses
                 .Select(prerequisite => new CoursePrerequisitesDto
                 {
                     Id = prerequisite.Id,
@@ -47,18 +50,6 @@ public sealed class CourseDbAccess : ICourseDbAccess
                     CourseNumber = prerequisite.CourseNumber
                 })
                 .ToList(),
-            CourseOfferings = course.CourseOfferings
-                .Select(courseOffering => new CourseOfferingDto
-                {
-                    Id = courseOffering.Id,
-                    Semester = courseOffering.Semester,
-                    StartDate = courseOffering.StartDate,
-                    Year = courseOffering.Year,
-                    Status = courseOffering.StudentCourses
-                        .FirstOrDefault()?.Status.Name ?? string.Empty
-                })
-                .ToList()
-            
         });
     }
 }

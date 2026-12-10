@@ -4,20 +4,15 @@ export interface CoursePrerequisite {
   courseNumber: string
 }
 
-export interface CourseOffering {
-  id: number
-  semester: string
-  startDate: string | null
-  year: number
-  status: string
-}
-
-export interface Course {
+export type Course = {
   id: number
   name: string
   courseNumber: string
   department: string
   description: string
+  semester: string
+  startDate: string | null
+  year: number
+  status: string
   prerequisites: CoursePrerequisite[]
-  courseOfferings: CourseOffering[]
 }
