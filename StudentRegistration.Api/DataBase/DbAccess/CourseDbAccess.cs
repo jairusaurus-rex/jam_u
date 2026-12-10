@@ -16,10 +16,11 @@ public sealed class CourseDbAccess : ICourseDbAccess
 
     public async Task<IEnumerable<CourseListDto>> GetByUserIdAsync(int userId)
     {
-        var courses = await _dbContext.Courses
+        var courseOfferings = await _dbContext.CourseOfferings
             .AsNoTracking()
-            .Include(course => course.PrerequisiteCourses)
-            .Include(course => course.StudentCourses
+            .Include(courseOffering => courseOffering.Course)
+                .ThenInclude(course => course.PrerequisiteCourses)
+            .Include(courseOffering => courseOffering.StudentCourses
                 .Where(studentCourse => studentCourse.UserId == userId)
                 .OrderByDescending(studentCourse => studentCourse.CreatedAt)
                 .ThenByDescending(studentCourse => studentCourse.Id)
@@ -27,18 +28,18 @@ public sealed class CourseDbAccess : ICourseDbAccess
                 .ThenInclude(studentCourse => studentCourse.Status)
             .ToListAsync();
 
-        return courses.Select(course => new CourseListDto
+        return courseOfferings.Select(courseOffering => new CourseListDto
         {
-            Id = course.Id,
-            Name = course.Name,
-            CourseNumber = course.CourseNumber,
-            Department = course.Department,
-            Semester = course.Semester,
-            Description = course.Description ?? string.Empty,
-            Year = course.Year,
-            status = course.StudentCourses
+            Id = courseOffering.Course.Id,
+            Name = courseOffering.Course.Name,
+            CourseNumber = courseOffering.Course.CourseNumber,
+            Department = courseOffering.Course.Department,
+            Semester = courseOffering.Semester,
+            Description = courseOffering.Course.Description ?? string.Empty,
+            Year = courseOffering.Year,
+            status = courseOffering.StudentCourses
                 .FirstOrDefault()?.Status.Name ?? string.Empty,
-            Prerequisites = course.PrerequisiteCourses
+            Prerequisites = courseOffering.Course.PrerequisiteCourses
                 .Select(prerequisite => new CoursePrerequisitesDto
                 {
                     Id = prerequisite.Id,

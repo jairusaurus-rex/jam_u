@@ -9,7 +9,7 @@ public partial class StudentCourse
 
     public int UserId { get; set; }
 
-    public int CourseId { get; set; }
+    public int CourseOfferingId { get; set; }
 
     public int StatusId { get; set; }
 
@@ -17,7 +17,7 @@ public partial class StudentCourse
 
     public DateTime CreatedAt { get; set; }
 
-    public virtual Course Course { get; set; } = null!;
+    public virtual CourseOffering CourseOffering { get; set; } = null!;
 
     public virtual RegistrationStatus Status { get; set; } = null!;
 

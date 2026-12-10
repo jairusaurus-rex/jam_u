@@ -13,13 +13,9 @@ public partial class Course
 
     public string Department { get; set; } = null!;
 
-    public string Semester { get; set; } = null!;
-
-    public int Year { get; set; }
-
     public string? Description { get; set; }
 
-    public virtual ICollection<StudentCourse> StudentCourses { get; set; } = new List<StudentCourse>();
+    public virtual ICollection<CourseOffering> CourseOfferings { get; set; } = new List<CourseOffering>();
 
     public virtual ICollection<Course> Courses { get; set; } = new List<Course>();
 

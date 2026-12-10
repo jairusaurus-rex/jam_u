@@ -14,6 +14,8 @@ public partial class StudentRegistrationDbContext : DbContext
 
     public virtual DbSet<Course> Courses { get; set; }
 
+    public virtual DbSet<CourseOffering> CourseOfferings { get; set; }
+
     public virtual DbSet<RegistrationStatus> RegistrationStatuses { get; set; }
 
     public virtual DbSet<StudentCourse> StudentCourses { get; set; }
@@ -24,16 +26,13 @@ public partial class StudentRegistrationDbContext : DbContext
     {
         modelBuilder.Entity<Course>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Courses__3214EC072C78183B");
+            entity.HasKey(e => e.Id).HasName("PK__Courses__3214EC0765B78AD1");
 
-            entity.HasIndex(e => e.CourseNumber, "IX_Courses_CourseNumber");
-
-            entity.HasIndex(e => new { e.Year, e.Semester }, "IX_Courses_SemesterYear");
+            entity.HasIndex(e => e.CourseNumber, "UQ__Courses__A98290ED824109FE").IsUnique();
 
             entity.Property(e => e.CourseNumber).HasMaxLength(20);
             entity.Property(e => e.Department).HasMaxLength(100);
             entity.Property(e => e.Name).HasMaxLength(150);
-            entity.Property(e => e.Semester).HasMaxLength(20);
 
             entity.HasMany(d => d.Courses).WithMany(p => p.PrerequisiteCourses)
                 .UsingEntity<Dictionary<string, object>>(
@@ -70,6 +69,20 @@ public partial class StudentRegistrationDbContext : DbContext
                     });
         });
 
+        modelBuilder.Entity<CourseOffering>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Courses__3214EC072C78183B");
+
+            entity.HasIndex(e => new { e.Year, e.Semester }, "IX_Courses_SemesterYear");
+
+            entity.Property(e => e.Semester).HasMaxLength(20);
+
+            entity.HasOne(d => d.Course).WithMany(p => p.CourseOfferings)
+                .HasForeignKey(d => d.CourseId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_CourseOfferings_Courses");
+        });
+
         modelBuilder.Entity<RegistrationStatus>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Registra__3214EC07D4B5024F");
@@ -86,12 +99,12 @@ public partial class StudentRegistrationDbContext : DbContext
 
             entity.HasIndex(e => new { e.StatusId, e.CreatedAt }, "IX_StudentCourses_Status");
 
-            entity.HasIndex(e => new { e.UserId, e.CourseId, e.Id }, "IX_StudentCourses_UserCourse").IsDescending(false, false, true);
+            entity.HasIndex(e => new { e.UserId, e.CourseOfferingId, e.Id }, "IX_StudentCourses_UserCourse").IsDescending(false, false, true);
 
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
 
-            entity.HasOne(d => d.Course).WithMany(p => p.StudentCourses)
-                .HasForeignKey(d => d.CourseId)
+            entity.HasOne(d => d.CourseOffering).WithMany(p => p.StudentCourses)
+                .HasForeignKey(d => d.CourseOfferingId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_StudentCourses_Courses");
 
