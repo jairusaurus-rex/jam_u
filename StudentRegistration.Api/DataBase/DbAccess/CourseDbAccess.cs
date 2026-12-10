@@ -44,6 +44,7 @@ public sealed class CourseDbAccess : ICourseDbAccess
             StartDate = offering.StartDate,
             Year = offering.Year,
             Status = offering.StudentCourses.FirstOrDefault()?.Status?.Name ?? "",
+            StatusId = offering.StudentCourses.FirstOrDefault()?.StatusId ?? 0,
             Prerequisites = offering.Course.PrerequisiteCourses
                 .Select(prerequisite => new CoursePrerequisitesDto
                 {

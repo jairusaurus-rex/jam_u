@@ -12,6 +12,7 @@ public sealed class CourseListDto
     public DateOnly? StartDate { get; set; }
     public int Year { get; set; } = 0;
     public string Status { get; set; } = string.Empty;
+    public int StatusId { get; set; } = 0;
 
     public IEnumerable<CoursePrerequisitesDto> Prerequisites { get; set; } = new List<CoursePrerequisitesDto>();
 }
