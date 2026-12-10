@@ -23,6 +23,7 @@ public sealed class CourseDbAccess : ICourseDbAccess
                     co.StartDate > today ||
                     co.StudentCourses.Any(studentCourse => studentCourse.UserId == userId))
             .Include(co => co.Course)
+            .ThenInclude(course => course.PrerequisiteCourses)
             .Include(co => co.StudentCourses
                 .Where(studentCourse => studentCourse.UserId == userId)
                 .OrderByDescending(studentCourse => studentCourse.CreatedAt)
