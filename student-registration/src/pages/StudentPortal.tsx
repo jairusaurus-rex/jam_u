@@ -1,11 +1,13 @@
 
 
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { CourseCard } from '../components/CourseCard'
 import { getCoursesByUserId } from '../services/coursesService'
+import { requestStudentCourse } from '../services/studentCourseService'
+import { registrationStatusesENUM } from '../types/Enum'
 import type { Course } from '../types/Course'
 
 type CourseFilters = {
@@ -28,6 +30,7 @@ export const StudentPortal = () => {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [requestingCourseId, setRequestingCourseId] = useState<number | null>(null)
 
   useEffect(() => {
     let isActive = true
@@ -96,11 +99,6 @@ export const StudentPortal = () => {
       return !Number.isNaN(startDate.getTime()) && startDate > today
   })
 
-  const handleRequestCourse = (id: number) => {
-        // #!# create a service for studentcourse and call it here to update the course status for the student
-        // #!# it will send a post request to tendpoint /api/studentcourse/request with the studentId and courseId in the body
-    }
-
   const descending = filters.sort.endsWith('-desc')
   const sortBy = filters.sort.replace(/-desc$/, '')
 
@@ -126,8 +124,35 @@ export const StudentPortal = () => {
   setFilteredSemesters(filteredCourses)
 }, [courses, filters])
 
-  function handleRequestCourse(id: number): void {
-    throw new Error('Function not implemented.')
+  const handleRequestCourse = async (id: number) => {
+    if (requestingCourseId !== null) return
+
+    setRequestingCourseId(id)
+    setError('')
+
+    try {
+      await requestStudentCourse({ studentId: userId, courseId: id })
+      setCourses((currentCourses) =>
+        currentCourses.map((course) =>
+          course.id === id
+            ? {
+                ...course,
+                status: registrationStatusesENUM.REQUESTED,
+                statusId: 1,
+              }
+            : course,
+        ),
+      )
+    } catch (requestError: unknown) {
+      const message =
+        requestError instanceof Error
+          ? requestError.message
+          : 'Unable to request this course.'
+      console.error('Failed to request course:', requestError)
+      setError(message)
+    } finally {
+      setRequestingCourseId(null)
+    }
   }
 
   return (

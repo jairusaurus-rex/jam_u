@@ -6,11 +6,6 @@ interface CourseCardProps {
 }
 
 export const CourseCard = ({ course, requestCourse }: CourseCardProps) => {
-  const startDate = course.startDate
-    ? new Date(`${course.startDate}T00:00:00`).toLocaleDateString()
-    : 'To be announced'
-
-    
   const statusColors: Record<string, string> = {
     passed: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
     alreadypassed: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
