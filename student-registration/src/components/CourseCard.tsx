@@ -1,56 +1,70 @@
 import type { Course } from '../types/Course'
 
 interface CourseCardProps {
-  course: Course
+  course: Course,
+  requestCourse: (id: number) => void;
 }
 
-export const CourseCard = ({ course }: CourseCardProps) => {
+export const CourseCard = ({ course, requestCourse }: CourseCardProps) => {
   const startDate = course.startDate
     ? new Date(`${course.startDate}T00:00:00`).toLocaleDateString()
     : 'To be announced'
+
+    
+  const statusColors: Record<string, string> = {
+    passed: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
+    alreadypassed: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
+    open: 'bg-gray-100 text-gray-800 dark:bg-gray-950 dark:text-gray-300',
+    accepted: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
+    alreadyaccepted: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
+    requested: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300',
+    alreadyrequested: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300',
+    rejected: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
+    dropped: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300',
+  };
 
   return (
     <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-green-600 hover:shadow-md dark:border-slate-700 dark:bg-slate-900 dark:hover:border-green-500">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold tracking-wide text-green-700 dark:text-green-400">
-            {course.courseNumber}
+          <p>
+            <span className="text-sm font-semibold tracking-wide text-green-700 dark:text-green-400 mr-1">
+              {course.courseNumber} 
+
+            </span>
+          <span className="text-sm font-semibold tracking-wide text-slate-900 dark:text-white">
+             - {course.name}
+          </span>
           </p>
-          <h3 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-            {course.name}
-          </h3>
         </div>
-        <span className="shrink-0 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-950 dark:text-green-300">
-          {course.status || 'No status'}
+      </div>
+      <div className="flex items-start justify-between gap-2 border-t border-slate-200 mt-2 pt-2 dark:border-slate-700">
+        <p className="mt-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <span className="text-slate-500 dark:text-slate-400">Dept: </span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">{course.department}</span>
+        </p>
+        <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+          statusColors[course.status?.replace(/\s+/g, '').toLowerCase()] || statusColors.open
+        }`}>
+          {course.status || 'Open'}
         </span>
       </div>
 
-      <p className="mt-2 text-sm font-medium text-slate-600 dark:text-slate-300">
-        {course.department}
-      </p>
-      <p className="mt-4 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-300">
-        {course.description || 'No course description available.'}
-      </p>
-
-      <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4 text-sm dark:border-slate-700">
+      <dl className="mt-2 grid grid-cols-2 gap-3 border-t border-slate-200 pt-2 text-xs dark:border-slate-700">
         <div>
-          <dt className="text-slate-500 dark:text-slate-400">Semester</dt>
-          <dd className="font-medium text-slate-900 dark:text-slate-100">{course.semester}</dd>
+          <span className="text-slate-500 dark:text-slate-400">Semester: </span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">{course.semester}</span>
         </div>
         <div>
-          <dt className="text-slate-500 dark:text-slate-400">Year</dt>
-          <dd className="font-medium text-slate-900 dark:text-slate-100">{course.year}</dd>
-        </div>
-        <div className="col-span-2">
-          <dt className="text-slate-500 dark:text-slate-400">Start date</dt>
-          <dd className="font-medium text-slate-900 dark:text-slate-100">{startDate}</dd>
+          <span className="text-slate-500 dark:text-slate-400">Year: </span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">{course.year}</span>
         </div>
       </dl>
 
       <div className="mt-4">
-        <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
           Prerequisites
-        </h4>
+        </p>
         {course.prerequisites.length > 0 ? (
           <ul className="mt-2 flex flex-wrap gap-2">
             {course.prerequisites.map((prerequisite) => (
@@ -59,6 +73,9 @@ export const CourseCard = ({ course }: CourseCardProps) => {
                 className="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300"
               >
                 {prerequisite.courseNumber} · {prerequisite.name}
+                {prerequisite.isPassed && (
+                  <span className="ml-1 text-green-600 dark:text-green-400"> (Passed) </span>
+                )}
               </li>
             ))}
           </ul>
@@ -66,6 +83,27 @@ export const CourseCard = ({ course }: CourseCardProps) => {
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">None</p>
         )}
       </div>
+
+      {
+      (course.startDate && new Date(course.startDate) > new Date() && 
+      (course.status === '' || course.status.toLowerCase() === 'dropped') &&
+      course.prerequisites.every((p) => p.isPassed)) &&
+      <button 
+        className="mt-1 w-full rounded-lg  p-2 text-sm font-semibold transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
+        onClick={() => requestCourse(course.id)}
+        >
+        Request Course
+      </button>
+      
+      }
+      {
+      (course.status.toLowerCase() === 'requested' || course.status.toLowerCase() === 'rejected') &&
+      course.prerequisites.every((p) => p.isPassed) &&
+      <button className="mt-1 w-full rounded-lg  p-2 text-sm font-semibold transition hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300">
+        Drop Course
+      </button>
+      
+      }
     </article>
   )
 }

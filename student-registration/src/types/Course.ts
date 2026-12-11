@@ -2,6 +2,7 @@ export interface CoursePrerequisite {
   id: number
   name: string
   courseNumber: string
+  isPassed: boolean
 }
 
 export type Course = {
