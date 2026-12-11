@@ -1,17 +1,31 @@
 
 
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { CourseCard } from '../components/CourseCard'
 import { getCoursesByUserId } from '../services/coursesService'
 import type { Course } from '../types/Course'
 
+type CourseFilters = {
+  list: 'available' | 'my-stuff'
+  semester: string
+  sort: 'name' | 'department' | 'semester'
+  search: string
+}
+
 export const StudentPortal = () => {
   const userId = 1
   const [courses, setCourses] = useState<Course[]>([])
   const [semesters, setSemesters] = useState<string[]>([])
+  const [filteredSemesters, setFilteredSemesters] = useState<Course[]>([])
+  const [filters, setFilters] = useState<CourseFilters>({
+    list: 'available',
+    semester: 'All',
+    sort: 'name',
+    search: '',
+  })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -53,6 +67,42 @@ export const StudentPortal = () => {
     }
   }, [userId])
 
+  useEffect(() => {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const searchTerm = filters.search.trim().toLowerCase()
+
+  setFilteredSemesters(
+    courses.filter((course) => {
+      const matchesSemester =
+        filters.semester === 'All' ||
+        `${course.semester} ${course.year}` === filters.semester
+      if (!matchesSemester) return false
+
+      const matchesSearch =
+        !searchTerm ||
+        [
+          course.name,
+          course.courseNumber,
+          course.department,
+          course.description,
+          course.semester,
+          String(course.year),
+        ].some((value) => value.toLowerCase().includes(searchTerm))
+      if (!matchesSearch) return false
+
+      if (filters.list === 'my-stuff') {
+        return course.statusId !== 0
+      }
+
+      if (!course.startDate) return false
+
+      const startDate = new Date(`${course.startDate}T00:00:00`)
+      return !Number.isNaN(startDate.getTime()) && startDate > today
+    }),
+  )
+}, [courses, filters])
+
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-8 text-left sm:px-6 lg:px-8">
       <header className="mb-4">
@@ -74,7 +124,13 @@ export const StudentPortal = () => {
           </label>
           <select
             id="course-list"
-            defaultValue="available"
+            value={filters.list}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                list: event.target.value as CourseFilters['list'],
+              }))
+            }
             className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-green-500 dark:focus:ring-green-500/20"
           >
             <option value="available">Available courses</option>
@@ -91,7 +147,10 @@ export const StudentPortal = () => {
           </label>
           <select
             id="course-semester"
-            defaultValue="All"
+            value={filters.semester}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, semester: event.target.value }))
+            }
             className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-green-500 dark:focus:ring-green-500/20"
           >
             {semesters.map((semester) => (
@@ -111,7 +170,13 @@ export const StudentPortal = () => {
           </label>
           <select
             id="course-sort"
-            defaultValue="name"
+            value={filters.sort}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                sort: event.target.value as CourseFilters['sort'],
+              }))
+            }
             className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-green-500 dark:focus:ring-green-500/20"
           >
             <option value="name">Name</option>
@@ -136,6 +201,10 @@ export const StudentPortal = () => {
             <input
               id="course-search"
               type="search"
+              value={filters.search}
+              onChange={(event) =>
+                setFilters((current) => ({ ...current, search: event.target.value }))
+              }
               placeholder="Search courses..."
               className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-green-500 dark:focus:ring-green-500/20"
             />
@@ -149,12 +218,12 @@ export const StudentPortal = () => {
         </p>
       )}
       {error && <p className="text-red-700 dark:text-red-400" role="alert">{error}</p>}
-      {!isLoading && !error && courses.length === 0 && (
+      {!isLoading && !error && filteredSemesters.length === 0 && (
         <p className="text-slate-600 dark:text-slate-300">No courses found.</p>
       )}
-      {!isLoading && !error && courses.length > 0 && (
+      {!isLoading && !error && filteredSemesters.length > 0 && (
         <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((course, index) => (
+          {filteredSemesters.map((course, index) => (
             <CourseCard
               key={`${course.id}-${course.year}-${course.semester}-${course.startDate ?? 'undated'}-${index}`}
               course={course}

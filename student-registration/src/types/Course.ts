@@ -14,5 +14,6 @@ export type Course = {
   startDate: string | null
   year: number
   status: string
+  statusId: number
   prerequisites: CoursePrerequisite[]
 }
