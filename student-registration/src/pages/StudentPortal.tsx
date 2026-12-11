@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { CourseCard } from '../components/CourseCard'
+import { LoadingOverlay } from '../components/LoadingOverlay'
 import { getCoursesByUserId } from '../services/coursesService'
 import { requestStudentCourse } from '../services/studentCourseService'
 import { registrationStatusesENUM } from '../types/Enum'
@@ -156,6 +157,11 @@ export const StudentPortal = () => {
   }
 
   return (
+    <>
+    <LoadingOverlay
+      isLoading={isLoading || requestingCourseId !== null}
+      message={requestingCourseId !== null ? 'Requesting course...' : 'Loading courses...'}
+    />
     <main className="mx-auto w-full max-w-7xl px-4 py-8 text-left sm:px-6 lg:px-8">
       <header className="mb-4">
         <h1 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">
@@ -267,11 +273,6 @@ export const StudentPortal = () => {
         </div>
       </section>
             <hr></hr>
-      {isLoading && (
-        <p className="text-slate-600 dark:text-slate-300" role="status">
-          Loading courses...
-        </p>
-      )}
       {error && <p className="text-red-700 dark:text-red-400" role="alert">{error}</p>}
       {!isLoading && !error && filteredSemesters.length === 0 && (
         <p className="text-slate-600 dark:text-slate-300">No courses found.</p>
@@ -288,6 +289,7 @@ export const StudentPortal = () => {
         </div>
       )}
     </main>
+    </>
   )
 };
 
