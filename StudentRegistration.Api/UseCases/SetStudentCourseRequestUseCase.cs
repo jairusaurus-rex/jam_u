@@ -7,7 +7,7 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
 {
     private readonly IUserDbAccess _users;
 
-    public SetStudentCourseRequestUseCase(IUserDbAccess users)
+    public SetStudentCourseRequestUseCase()
     {
         
     }
