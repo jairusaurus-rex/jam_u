@@ -72,35 +72,54 @@ export const StudentPortal = () => {
   today.setHours(0, 0, 0, 0)
   const searchTerm = filters.search.trim().toLowerCase()
 
-  setFilteredSemesters(
-    courses.filter((course) => {
-      const matchesSemester =
-        filters.semester === 'All' ||
-        `${course.semester} ${course.year}` === filters.semester
-      if (!matchesSemester) return false
+  const filteredCourses = courses.filter((course) => {
+    const matchesSemester =
+      filters.semester === 'All' ||
+      `${course.semester} ${course.year}` === filters.semester
+    if (!matchesSemester) return false
 
-      const matchesSearch =
-        !searchTerm ||
-        [
-          course.name,
-          course.courseNumber,
-          course.department,
-          course.description,
-          course.semester,
-          String(course.year),
-        ].some((value) => value.toLowerCase().includes(searchTerm))
-      if (!matchesSearch) return false
+    const matchesSearch =
+      !searchTerm ||
+      [
+        course.name,
+        course.courseNumber,
+        course.department,
+        course.description,
+        course.semester,
+        String(course.year),
+      ].some((value) => value.toLowerCase().includes(searchTerm))
+    if (!matchesSearch) return false
 
-      if (filters.list === 'my-stuff') {
-        return course.statusId !== 0
-      }
+    if (filters.list === 'my-stuff') return course.statusId !== 0
+    if (!course.startDate) return false
 
-      if (!course.startDate) return false
+    const startDate = new Date(`${course.startDate}T00:00:00`)
+    return !Number.isNaN(startDate.getTime()) && startDate > today
+  })
 
-      const startDate = new Date(`${course.startDate}T00:00:00`)
-      return !Number.isNaN(startDate.getTime()) && startDate > today
-    }),
-  )
+  const descending = filters.sort.endsWith('-desc')
+  const sortBy = filters.sort.replace(/-desc$/, '')
+
+  filteredCourses.sort((a, b) => {
+    let comparison = 0
+
+    if (sortBy === 'name') {
+      comparison = a.name.localeCompare(b.name)
+    } else if (sortBy === 'department') {
+      comparison = a.department.localeCompare(b.department)
+    } else if (sortBy === 'semester') {
+      if (!a.startDate) return b.startDate ? 1 : 0
+      if (!b.startDate) return -1
+
+      comparison =
+        new Date(`${a.startDate}T00:00:00`).getTime() -
+        new Date(`${b.startDate}T00:00:00`).getTime()
+    }
+
+    return descending ? -comparison : comparison
+  })
+
+  setFilteredSemesters(filteredCourses)
 }, [courses, filters])
 
   return (
@@ -179,9 +198,12 @@ export const StudentPortal = () => {
             }
             className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-green-500 dark:focus:ring-green-500/20"
           >
-            <option value="name">Name</option>
+            <option value="name">Name Asc</option>
+            <option value="name-desc">Name Desc</option>
             <option value="department">Department</option>
-            <option value="semester">Semester</option>
+            <option value="department-desc">Department Desc</option>
+            <option value="semester">Semester Asc</option>
+            <option value="semester-desc">Semester Desc</option>
           </select>
         </div>
 
