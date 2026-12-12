@@ -98,7 +98,7 @@ public sealed class StudentCourseDbAccess : IStudentCourseDbAccess
                         Semester = scu.CourseOffering.Semester,
                         StartDate = scu.CourseOffering.StartDate
                     })
-                    .OrderByDescending(scu => scu.StartDate)
+                    .OrderBy(scu => scu.StartDate)
                     .ToList()
             })
             .ToListAsync();

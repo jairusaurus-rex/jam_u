@@ -84,30 +84,37 @@ export const RequestCourseCard = ({ request }: RequestCourseCardProps) => {
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">None</p>
       )}
     </section>
-
     <section className="mt-4 border-t border-slate-200 pt-3 dark:border-slate-700">
       <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Student course history</h3>
       {request.studentCourseHistory.length > 0 ? (
-        <ul className="mt-2 space-y-2">
-          {request.studentCourseHistory.map((course, index) => {
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full  text-left text-xs">
+
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+              {request.studentCourseHistory.map((course, index) => {
             const normalizedStatus = course.status.trim().replace(/\s+/g, '').toLowerCase()
             const statusColor = statusColors[normalizedStatus] ?? statusColors.open
 
             return (
-              <li
+              <tr
                 key={`${course.courseNumber}-${course.statusId}-${index}`}
-                className="flex items-start justify-between gap-2 text-xs"
               >
-                <span className="text-slate-700 dark:text-slate-300">
-                  {course.courseNumber} - {course.courseName} - {course.semester} {course.year}
-                </span>
-                <span className={`shrink-0 rounded-full bg-slate-100 px-2 py-0.5 font-medium dark:bg-slate-800 ${statusColor}`}>
+                <td className="px-2 py-2 font-medium text-slate-700 dark:text-slate-300">{course.courseNumber}</td>
+                <td className="px-2 py-2 text-slate-700 dark:text-slate-300">{course.courseName}</td>
+                <td className="whitespace-nowrap px-2 py-2 text-slate-700 dark:text-slate-300">
+                  {course.semester} {course.year}
+                </td>
+                <td className="px-2 py-2">
+                  <span className={`inline-flex rounded-full bg-slate-100 px-2 py-0.5 font-medium dark:bg-slate-800 ${statusColor}`}>
                   {course.status}
-                </span>
-              </li>
+                  </span>
+                </td>
+              </tr>
             )
           })}
-        </ul>
+            </tbody>
+          </table>
+        </div>
       ) : (
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">No course history</p>
       )}
