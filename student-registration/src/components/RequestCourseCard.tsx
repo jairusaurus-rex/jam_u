@@ -99,7 +99,7 @@ export const RequestCourseCard = ({ request }: RequestCourseCardProps) => {
                 className="flex items-start justify-between gap-2 text-xs"
               >
                 <span className="text-slate-700 dark:text-slate-300">
-                  {course.courseNumber} - {course.courseName}
+                  {course.courseNumber} - {course.courseName} - {course.semester} {course.year}
                 </span>
                 <span className={`shrink-0 rounded-full bg-slate-100 px-2 py-0.5 font-medium dark:bg-slate-800 ${statusColor}`}>
                   {course.status}
