@@ -12,15 +12,18 @@ public sealed class StudentCoursesController : ControllerBase
     private readonly ISetStudentCourseRequestUseCase _setStudentCourseRequest;
 
     private readonly ISetStudentCourseDropUseCase _setStudentCourseDrop;
+    private readonly ISetStudentCourseAdminOverrideUseCase _setStudentCourseAdminOverride;
 
     public StudentCoursesController(
         IGetRequestedCoursesUseCase getRequestedCourses, 
         ISetStudentCourseRequestUseCase setStudentCourseRequest, 
-        ISetStudentCourseDropUseCase setStudentCourseDrop)
+        ISetStudentCourseDropUseCase setStudentCourseDrop,
+        ISetStudentCourseAdminOverrideUseCase setStudentCourseAdminOverride)
     {
         _getRequestedCourses = getRequestedCourses;
         _setStudentCourseRequest = setStudentCourseRequest;
         _setStudentCourseDrop = setStudentCourseDrop;
+        _setStudentCourseAdminOverride = setStudentCourseAdminOverride;
     }
 
     [HttpPost("request")]
@@ -123,13 +126,11 @@ public sealed class StudentCoursesController : ControllerBase
             {
                 Status = StatusCodes.Status400BadRequest,
                 Title = "Invalid student or course ID.",
-                Detail = "Student ID and course ID must be positive integers."
+                Detail = "All IDs must be positive integers."
             });
         }
 
-        var result = await _setStudentCourseDrop.SetStudentCourseDropAsync(
-            request.StudentId,
-            request.CourseOfferedId);
+        var result = await _setStudentCourseAdminOverride.SetStudentCourseAdminOverrideAsync(request);
 
         if (!result.Success)
         {

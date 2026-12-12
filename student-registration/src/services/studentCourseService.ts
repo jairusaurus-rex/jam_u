@@ -83,7 +83,7 @@ export const adminOverrideStudentCourse = async ({
   adminId,
   statusId,
 }: AdminCourseRequest): Promise<StudentCourseRequestResult> => {
-  const response = await fetch('/api/studentcourse/drop', {
+  const response = await fetch('/api/studentcourse/adminOverride', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
