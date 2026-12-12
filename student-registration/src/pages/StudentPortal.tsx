@@ -9,7 +9,7 @@ import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
 import { getCoursesByUserId } from '../services/coursesService'
 import { dropStudentCourse, requestStudentCourse } from '../services/studentCourseService'
-import { registrationStatusesENUM } from '../types/Enum'
+import { registrationStatusCodesENUM, registrationStatusesENUM } from '../types/Enum'
 import type { CourseItemType } from '../types/CourseItemType'
 import type { CourseFilters } from '../types/CourseFilters'
 
@@ -135,7 +135,7 @@ export const StudentPortal = () => {
             ? {
                 ...course,
                 status: registrationStatusesENUM.REQUESTED,
-                statusId: 1,
+                statusId: registrationStatusCodesENUM.REQUESTED,
               }
             : course,
         ),
@@ -167,7 +167,7 @@ export const StudentPortal = () => {
             ? {
                 ...course,
                 status: registrationStatusesENUM.DROPPED,
-                statusId: 5,
+                statusId: registrationStatusCodesENUM.DROPPED,
               }
             : course,
         ),
