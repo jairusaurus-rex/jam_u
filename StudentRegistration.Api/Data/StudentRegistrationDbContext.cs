@@ -77,7 +77,7 @@ public partial class StudentRegistrationDbContext : DbContext
             entity.HasIndex(e => e.StartDate, "IX_CourseOfferings_StartDate");
 
             entity.Property(e => e.Semester).HasMaxLength(20);
-            entity.Property(e => e.StartDate).HasColumnType("date");
+            entity.Property(e => e.StartDate).HasColumnType("date").IsRequired();
 
             entity.HasOne(d => d.Course).WithMany(p => p.CourseOfferings)
                 .HasForeignKey(d => d.CourseId)

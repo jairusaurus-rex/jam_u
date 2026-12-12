@@ -93,8 +93,12 @@ public sealed class StudentCourseDbAccess : IStudentCourseDbAccess
                         CourseNumber = scu.CourseOffering.Course.CourseNumber,
                         IsPassed = scu.StatusId == (int)RegistrationStatusCodeENUM.Passed,
                         Status = scu.Status.Name,
-                        StatusId = scu.StatusId
+                        StatusId = scu.StatusId,
+                        year = scu.CourseOffering.Year,
+                        Semester = scu.CourseOffering.Semester,
+                        StartDate = scu.CourseOffering.StartDate
                     })
+                    .OrderByDescending(scu => scu.StartDate)
                     .ToList()
             })
             .ToListAsync();

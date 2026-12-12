@@ -11,7 +11,7 @@ export type RequestCourseListType = {
   studentLastName: string
   department: string
   semester: string
-  startDate: string | null
+  startDate: string
   year: number
   prerequisites: CoursePrerequisiteType[]
   studentCourseHistory: StudentCourseHistoryType[]

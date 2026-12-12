@@ -1,4 +1,4 @@
-import type { CourseItemType } from '../types/CourseType'
+import type { CourseItemType } from '../types/CourseItemType'
 
 interface CourseCardProps {
   course: CourseItemType,

@@ -11,7 +11,7 @@ public sealed class CourseListDto
     public string Department { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Semester { get; set; } = string.Empty;
-    public DateOnly? StartDate { get; set; }
+    public DateOnly StartDate { get; set; }
     public int Year { get; set; } = 0;
     public string Status { get; set; } = string.Empty;
     public int StatusId { get; set; } = 0;

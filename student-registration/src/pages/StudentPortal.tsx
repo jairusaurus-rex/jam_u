@@ -10,7 +10,7 @@ import { MessageModal } from '../components/MessageModal'
 import { getCoursesByUserId } from '../services/coursesService'
 import { dropStudentCourse, requestStudentCourse } from '../services/studentCourseService'
 import { registrationStatusesENUM } from '../types/Enum'
-import type { CourseItemType } from '../types/CourseType'
+import type { CourseItemType } from '../types/CourseItemType'
 import type { CourseFilters } from '../types/CourseFilters'
 
 export const StudentPortal = () => {

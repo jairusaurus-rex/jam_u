@@ -9,7 +9,7 @@ export type CourseItemType = {
   department: string
   description: string
   semester: string
-  startDate: string | null
+  startDate: string
   year: number
   status: string
   statusId: number

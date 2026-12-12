@@ -11,7 +11,7 @@ public sealed class RequestCourseListDto
     public string StudentLastName { get; set; } = string.Empty;
     public string Department { get; set; } = string.Empty;
     public string Semester { get; set; } = string.Empty;
-    public DateOnly? StartDate { get; set; }
+    public DateOnly StartDate { get; set; }
     public int Year { get; set; } = 0;
 
     public IEnumerable<CoursePrerequisitesDto> Prerequisites { get; set; } = new List<CoursePrerequisitesDto>();

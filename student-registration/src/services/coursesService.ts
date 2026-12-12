@@ -1,4 +1,4 @@
-import type { CourseItemType } from '../types/CourseType'
+import type { CourseItemType } from '../types/CourseItemType'
 
 export const getCoursesByUserId = async (userId: number): Promise<CourseItemType[]> => {
   const response = await fetch(`/api/courses/${userId}`)
