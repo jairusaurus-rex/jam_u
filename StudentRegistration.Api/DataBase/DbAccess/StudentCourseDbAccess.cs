@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using StudentRegistration.Api.Data;
 using StudentRegistration.Api.DbAccess.Interfaces;
 using StudentRegistration.Api.DTOs;
+using StudentRegistration.Api.Enums;
 using StudentRegistration.Api.Models;
 
 namespace StudentRegistration.Api.DbAccess;
@@ -34,5 +35,68 @@ public sealed class StudentCourseDbAccess : IStudentCourseDbAccess
         await _dbContext.SaveChangesAsync();
 
         return studentCourse;
+    }
+
+    public async Task<IEnumerable<RequestCourseListDto>> GetRequestCourseListByUserIdAsync()
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var latestStudentCourses = _dbContext.StudentCourses
+            .AsNoTracking()
+            .Where(sc => sc.CourseOffering.StartDate > today)
+            .Where(sc => sc.StatusId == 1)
+            .Where(sc => !_dbContext.StudentCourses.Any(other =>
+                other.CourseOfferingId == sc.CourseOfferingId &&
+                other.UserId == sc.UserId &&
+                (
+                    other.CreatedAt > sc.CreatedAt ||
+                    (other.CreatedAt == sc.CreatedAt && other.Id > sc.Id)
+                )
+            ));
+
+        return await latestStudentCourses
+            .Select(sc => new RequestCourseListDto
+            {
+                StudentCourseId = sc.Id,
+                OfferingId = sc.CourseOfferingId,
+                CourseId = sc.CourseOffering.CourseId,
+                CourseName = sc.CourseOffering.Course.Name,
+                CourseNumber = sc.CourseOffering.Course.CourseNumber,
+                StudentFirstName = sc.User.FirstName,
+                StudentLastName = sc.User.LastName,
+                Department = sc.CourseOffering.Course.Department,
+                Semester = sc.CourseOffering.Semester,
+                StartDate = sc.CourseOffering.StartDate,
+                Year = sc.CourseOffering.Year,
+
+                Prerequisites = sc.CourseOffering.Course.PrerequisiteCourses
+                    .Select(prerequisite => new CoursePrerequisitesDto
+                    {
+                        Id = prerequisite.Id,
+                        Name = prerequisite.Name,
+                        CourseNumber = prerequisite.CourseNumber
+                    })
+                    .ToList(),
+
+                StudentCourseHistory = sc.User.StudentCourseUsers
+                    .Where(scu => !_dbContext.StudentCourses.Any(other =>
+                        other.CourseOfferingId == scu.CourseOfferingId &&
+                        other.UserId == scu.UserId &&
+                        (
+                            other.CreatedAt > scu.CreatedAt ||
+                            (other.CreatedAt == scu.CreatedAt && other.Id > scu.Id)
+                        )
+                    ))
+                    .Select(scu => new StudentCourseHistoryDto
+                    {
+                        CourseName = scu.CourseOffering.Course.Name,
+                        CourseNumber = scu.CourseOffering.Course.CourseNumber,
+                        IsPassed = scu.StatusId == (int)RegistrationStatusCodeENUM.Passed,
+                        Status = scu.Status.Name,
+                        StatusId = scu.StatusId
+                    })
+                    .ToList()
+            })
+            .ToListAsync();
     }
 }
