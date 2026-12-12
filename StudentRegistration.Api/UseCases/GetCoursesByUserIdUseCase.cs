@@ -8,11 +8,11 @@ namespace StudentRegistration.Api.UseCases;
 
 public sealed class GetCoursesByUserIdUseCase : IGetCoursesByUserIdUseCase
 {
-    private readonly ICourseDbAccess _courses;
+    private readonly ICourseOfferingDbAccess _courses;
     private readonly ILogger<GetCoursesByUserIdUseCase> _logger;
 
     public GetCoursesByUserIdUseCase(
-        ICourseDbAccess courses,
+        ICourseOfferingDbAccess courses,
         ILogger<GetCoursesByUserIdUseCase> logger)
     {
         _courses = courses;
@@ -23,7 +23,7 @@ public sealed class GetCoursesByUserIdUseCase : IGetCoursesByUserIdUseCase
     {
         try
         {
-            List<CourseListDto> courses = (await _courses.GetByUserIdAsync(userId)).ToList();
+            List<CourseListDto> courses = (await _courses.GetListByUserIdAsync(userId)).ToList();
 
             List<string> passedCourseNumbers = courses.Where(course => course.StatusId == (int)RegistrationStatusCodeENUM.Passed).Select(course => course.CourseNumber).ToList();
             List<string> rejectedCourseNumbers = courses.Where(course => course.StatusId == (int)RegistrationStatusCodeENUM.Rejected).Select(course => course.CourseNumber).ToList();

@@ -1,8 +1,10 @@
 using StudentRegistration.Api.DTOs;
+using StudentRegistration.Api.Models;
 
 namespace StudentRegistration.Api.DbAccess.Interfaces;
 
 public interface ICourseDbAccess
 {
-    Task<IEnumerable<CourseListDto>> GetByUserIdAsync(int userId);
+    
+    Task<Course> GetStudentCourseHistoryByOfferingIdAsync(int offeringId, int userId);
 }

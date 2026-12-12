@@ -21,6 +21,10 @@ public static class DatabaseServiceCollectionExtensions
             options => options.UseSqlServer(connectionString));
         services.AddScoped<IUserDbAccess, UserDbAccess>();
         services.AddScoped<ICourseDbAccess, CourseDbAccess>();
+        services.AddScoped<IStudentCourseDbAccess, StudentCourseDbAccess>();
+        services.AddScoped<ICourseOfferingDbAccess, CourseOfferingDbAccess>();
+        
+        
         return services;
     }
 }
