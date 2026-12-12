@@ -5,6 +5,7 @@ public sealed class RequestCourseListDto
     public int StudentCourseId { get; set; }
     public int OfferingId { get; set; }
     public int CourseId { get; set; }
+    public int StudentId  { get; set; }
     public string CourseName { get; set; } = string.Empty;
     public string CourseNumber { get; set; } = string.Empty;
     public string StudentFirstName { get; set; } = string.Empty;

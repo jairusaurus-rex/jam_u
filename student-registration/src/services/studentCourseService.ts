@@ -1,4 +1,4 @@
-import type { RequestCourseListType } from "../types/RequestCourseListType"
+import type { RequestCourseItemType } from "../types/RequestCourseListType"
 
 export type StudentCourseRequest = {
   studentId: number
@@ -10,14 +10,14 @@ export type StudentCourseRequestResult = {
   message: string
 }
 
-export const getCourseRequests = async (): Promise<RequestCourseListType[]> => {
+export const getCourseRequests = async (): Promise<RequestCourseItemType[]> => {
   const response = await fetch(`/api/studentcourse/requested`)
 
   if (!response.ok) {
     throw new Error(`Unable to retrieve course requests (HTTP ${response.status}).`)
   }
 
-  const courses: RequestCourseListType[] = await response.json()
+  const courses: RequestCourseItemType[] = await response.json()
   console.log(`Course requests:`, courses)
   return courses
 }

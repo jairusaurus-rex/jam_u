@@ -60,6 +60,7 @@ public sealed class StudentCourseDbAccess : IStudentCourseDbAccess
                 StudentCourseId = sc.Id,
                 OfferingId = sc.CourseOfferingId,
                 CourseId = sc.CourseOffering.CourseId,
+                StudentId = sc.UserId,
                 CourseName = sc.CourseOffering.Course.Name,
                 CourseNumber = sc.CourseOffering.Course.CourseNumber,
                 StudentFirstName = sc.User.FirstName,

@@ -8,13 +8,13 @@ import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
 import { RequestCourseCard } from '../components/RequestCourseCard'
 import { getCourseRequests } from '../services/studentCourseService'
-import type { RequestCourseListType } from '../types/RequestCourseListType'
+import type { RequestCourseItemType } from '../types/RequestCourseListType'
 
 
 export const AdminPortal = () => {
   const userId = 5
-  const [requests, setRequests] = useState<RequestCourseListType[]>([])
-  const [filteredRequests, setFilteredRequests] = useState<RequestCourseListType[]>([])
+  const [requests, setRequests] = useState<RequestCourseItemType[]>([])
+  const [filteredRequests, setFilteredRequests] = useState<RequestCourseItemType[]>([])
   const [searchString, setSearchString] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [modalMessage, setModalMessage] = useState<{ title: string; message: string } | null>(null)
@@ -70,6 +70,13 @@ export const AdminPortal = () => {
 
   }, [requests, searchString])
 
+  const handleRejectRequeste = async (studentCourseId: number, studentId: number) => {
+    
+  }
+
+  const handleAcceptRequest = async (studentCourseId: number, studentId: number) => {
+    
+  }
 
   return (
     <>
@@ -132,6 +139,8 @@ export const AdminPortal = () => {
             <RequestCourseCard
               key={request.studentCourseId}
               request={request}
+              rejectRequest={handleRejectRequeste}
+              acceptRequest={handleAcceptRequest}
             />
           ))}
         </div>
