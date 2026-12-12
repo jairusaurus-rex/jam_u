@@ -91,7 +91,7 @@ export const CourseCard = ({ course, requestCourse, dropCourse }: CourseCardProp
         </button>
         }
         {
-        (course.status.toLowerCase() === 'requested' || course.status.toLowerCase() === 'rejected') && course.prerequisites.every((p) => p.isPassed) &&
+        true && //(course.status.toLowerCase() === 'requested' || course.status.toLowerCase() === 'rejected') && course.prerequisites.every((p) => p.isPassed) &&
         <button 
         className="mt-1 w-full rounded-lg p-2 text-sm font-semibold transition hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 bg-yellow-100 text-yellow-800 dark:bg-yellow-600 dark:text-yellow-300"
         onClick={() => dropCourse(course.offeringId)}

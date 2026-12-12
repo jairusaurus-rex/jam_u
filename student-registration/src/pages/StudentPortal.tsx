@@ -126,7 +126,7 @@ export const StudentPortal = () => {
   }, [courses, filters])
 
   const handleRequestCourse = async (id: number) => {
-    if (isLoading !== null) return
+    if (isLoading) return
 
     setIsLoading(true)
     setModalMessage(null)
@@ -158,7 +158,7 @@ export const StudentPortal = () => {
   }
 
   const handleDropCourse = async (id: number) => {
-    if (isLoading !== null) return
+    if (isLoading) return
 
     setIsLoading(true)
     setModalMessage(null)
@@ -171,8 +171,8 @@ export const StudentPortal = () => {
           course.offeringId === id
             ? {
                 ...course,
-                status: registrationStatusesENUM.REQUESTED,
-                statusId: 1,
+                status: registrationStatusesENUM.DROPPED,
+                statusId: 5,
               }
             : course,
         ),
@@ -315,7 +315,7 @@ export const StudentPortal = () => {
           onClose={() => setModalMessage(null)}
         />
       )}
-      {!isLoading  && filteredSemesters.length > 0 && (
+      { filteredSemesters.length > 0 && (
         <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredSemesters.map((course, index) => (
             <CourseCard

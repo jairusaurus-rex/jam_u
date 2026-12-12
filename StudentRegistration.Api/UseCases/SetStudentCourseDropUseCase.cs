@@ -38,7 +38,7 @@ public sealed class SetStudentCourseDropUseCase : ISetStudentCourseDropUseCase
             };
             var studentCourse = await _studentCourseDbAccess.GetStudentCourseByOfferingIdAsync(courseOfferingId, studentId);
 
-            if (studentCourse != null || !droppableStatusIds.Contains(studentCourse.StatusId))
+            if (studentCourse == null || !droppableStatusIds.Contains(studentCourse.StatusId))
             {
                 return new StudentCourseRequestResultDto
                 {
