@@ -43,4 +43,6 @@ public sealed class CoursesController : ControllerBase
                 title: "Unable to retrieve courses.");
         }
     }
+
+    
 }

@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using StudentRegistration.Api.DbAccess.Interfaces;
 using StudentRegistration.Api.DTOs;
 using StudentRegistration.Api.Enums;

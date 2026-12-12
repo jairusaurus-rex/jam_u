@@ -3,7 +3,6 @@ using StudentRegistration.Api.Enums;
 using StudentRegistration.Api.Models;
 using StudentRegistration.Api.DTOs;
 using StudentRegistration.Api.UseCases.Interfaces;
-using Microsoft.Extensions.Logging;
 
 namespace StudentRegistration.Api.UseCases;
 

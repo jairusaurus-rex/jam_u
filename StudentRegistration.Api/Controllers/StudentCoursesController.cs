@@ -8,11 +8,17 @@ namespace StudentRegistration.Api.Controllers;
 [Route("api/studentcourse")]
 public sealed class StudentCoursesController : ControllerBase
 {
+    private readonly IGetRequestedCoursesUseCase _getRequestedCourses;
     private readonly ISetStudentCourseRequestUseCase _setStudentCourseRequest;
+
     private readonly ISetStudentCourseDropUseCase _setStudentCourseDrop;
 
-    public StudentCoursesController(ISetStudentCourseRequestUseCase setStudentCourseRequest, ISetStudentCourseDropUseCase setStudentCourseDrop)
+    public StudentCoursesController(
+        IGetRequestedCoursesUseCase getRequestedCourses, 
+        ISetStudentCourseRequestUseCase setStudentCourseRequest, 
+        ISetStudentCourseDropUseCase setStudentCourseDrop)
     {
+        _getRequestedCourses = getRequestedCourses;
         _setStudentCourseRequest = setStudentCourseRequest;
         _setStudentCourseDrop = setStudentCourseDrop;
     }
@@ -82,5 +88,25 @@ public sealed class StudentCoursesController : ControllerBase
         }
 
         return Ok(result);
+    }
+
+    [HttpGet("requested")]
+    [ProducesResponseType<IEnumerable<RequestCourseListDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<IEnumerable<RequestCourseListDto>>> GetRequestedCourses()
+    {
+
+        try
+        {
+            var courses = await _getRequestedCourses.GetRequestedCoursesAsync();
+            return Ok(courses);
+        }
+        catch (Exception)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status500InternalServerError,
+                title: "Unable to retrieve courses.");
+        }
     }
 }
