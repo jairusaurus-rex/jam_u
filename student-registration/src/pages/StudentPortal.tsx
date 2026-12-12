@@ -98,32 +98,32 @@ export const StudentPortal = () => {
 
       const startDate = new Date(`${course.startDate}T00:00:00`)
       return !Number.isNaN(startDate.getTime()) && startDate > today
-  })
+    })
 
-  const descending = filters.sort.endsWith('-desc')
-  const sortBy = filters.sort.replace(/-desc$/, '')
+    const descending = filters.sort.endsWith('-desc')
+    const sortBy = filters.sort.replace(/-desc$/, '')
 
-  filteredCourses.sort((a, b) => {
-    let comparison = 0
+    filteredCourses.sort((a, b) => {
+      let comparison = 0
 
-    if (sortBy === 'name') {
-      comparison = a.name.localeCompare(b.name)
-    } else if (sortBy === 'department') {
-      comparison = a.department.localeCompare(b.department)
-    } else if (sortBy === 'semester') {
-      if (!a.startDate) return b.startDate ? 1 : 0
-      if (!b.startDate) return -1
+      if (sortBy === 'name') {
+        comparison = a.name.localeCompare(b.name)
+      } else if (sortBy === 'department') {
+        comparison = a.department.localeCompare(b.department)
+      } else if (sortBy === 'semester') {
+        if (!a.startDate) return b.startDate ? 1 : 0
+        if (!b.startDate) return -1
 
-      comparison =
-        new Date(`${a.startDate}T00:00:00`).getTime() -
-        new Date(`${b.startDate}T00:00:00`).getTime()
-    }
+        comparison =
+          new Date(`${a.startDate}T00:00:00`).getTime() -
+          new Date(`${b.startDate}T00:00:00`).getTime()
+      }
 
-    return descending ? -comparison : comparison
-  })
+      return descending ? -comparison : comparison
+    })
 
-  setFilteredSemesters(filteredCourses)
-}, [courses, filters])
+    setFilteredSemesters(filteredCourses)
+  }, [courses, filters])
 
   const handleRequestCourse = async (id: number) => {
     if (requestingCourseId !== null) return
@@ -135,7 +135,7 @@ export const StudentPortal = () => {
       await requestStudentCourse({ studentId: userId, courseId: id })
       setCourses((currentCourses) =>
         currentCourses.map((course) =>
-          course.id === id
+          course.offeringId === id
             ? {
                 ...course,
                 status: registrationStatusesENUM.REQUESTED,
@@ -281,7 +281,7 @@ export const StudentPortal = () => {
         <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredSemesters.map((course, index) => (
             <CourseCard
-              key={`${course.id}-${course.year}-${course.semester}-${course.startDate ?? 'undated'}-${index}`}
+              key={`${course.offeringId}-${course.year}-${course.semester}-${course.startDate ?? 'undated'}-${index}`}
               course={course}
               requestCourse={handleRequestCourse}
             />

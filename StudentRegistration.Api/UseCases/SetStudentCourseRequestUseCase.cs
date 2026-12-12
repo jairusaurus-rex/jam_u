@@ -2,6 +2,7 @@ using StudentRegistration.Api.DbAccess.Interfaces;
 using StudentRegistration.Api.Enums;
 using StudentRegistration.Api.Models;
 using StudentRegistration.Api.UseCases.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace StudentRegistration.Api.UseCases;
 
@@ -10,33 +11,65 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
     private readonly IStudentCourseDbAccess _studentCourseDbAccess;
     private readonly ICourseDbAccess _courseDbAccess;
     private readonly ICourseOfferingDbAccess _courseOfferingDbAccess;
+    private readonly ILogger<SetStudentCourseRequestUseCase> _logger;
 
-    public SetStudentCourseRequestUseCase(IStudentCourseDbAccess studentCourseDbAccess, ICourseDbAccess courseDbAccess, ICourseOfferingDbAccess courseOfferingDbAccess)
+    public SetStudentCourseRequestUseCase(
+        IStudentCourseDbAccess studentCourseDbAccess,
+        ICourseDbAccess courseDbAccess,
+        ICourseOfferingDbAccess courseOfferingDbAccess,
+        ILogger<SetStudentCourseRequestUseCase> logger)
     {
         _studentCourseDbAccess = studentCourseDbAccess;
         _courseDbAccess = courseDbAccess;
         _courseOfferingDbAccess = courseOfferingDbAccess;
+        _logger = logger;
     }
 
     public async Task<bool> SetStudentCourseRequestAsync(int studentId, int courseOfferingId)
     {
-        var studentCourse = await _studentCourseDbAccess.GetStudentCourseByOfferingIdAsync(courseOfferingId, studentId);
-
-        if (studentCourse != null && studentCourse.StatusId != (int)RegistrationStatusCodeENUM.Dropped)
+        try
         {
+            var studentCourse = await _studentCourseDbAccess.GetStudentCourseByOfferingIdAsync(courseOfferingId, studentId);
+
+            if (studentCourse != null && studentCourse.StatusId != (int)RegistrationStatusCodeENUM.Dropped)
+            {
+                return false;
+            }
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "Failed to check the current registration for student {StudentId} and course offering {CourseOfferingId}.",
+                studentId,
+                courseOfferingId);
             return false;
         }
 
-        var courseHistory = await _courseDbAccess.GetStudentCourseHistoryByOfferingIdAsync(courseOfferingId, studentId);
-
-        var hasActiveCourse = courseHistory.CourseOfferings
-            .SelectMany(courseOffering => courseOffering.StudentCourses)
-            .Any(studentCourse => studentCourse.StatusId != (int)RegistrationStatusCodeENUM.Dropped);
-
-        if (hasActiveCourse)
+        Course courseHistory;
+        try
         {
+            courseHistory = await _courseDbAccess.GetStudentCourseHistoryByOfferingIdAsync(courseOfferingId, studentId);
+
+            var hasActiveCourse = courseHistory.CourseOfferings
+                .SelectMany(courseOffering => courseOffering.StudentCourses)
+                .Any(studentCourse => studentCourse.StatusId != (int)RegistrationStatusCodeENUM.Dropped);
+
+            if (hasActiveCourse)
+            {
+                return false;
+            }
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "Failed to check course history for student {StudentId} and course offering {CourseOfferingId}.",
+                studentId,
+                courseOfferingId);
             return false;
         }
+
         var prerequisiteIds = 
             courseHistory.PrerequisiteCourses
             .Select(studentCourse => studentCourse.Id)
@@ -44,17 +77,29 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
 
         if(prerequisiteIds.Count > 0)
         {
-            var passedPrerequisites = await _courseOfferingDbAccess.GetStudentOfferingsByCourseIdListAsync(prerequisiteIds, studentId);
-            foreach(var prerequisiteId in prerequisiteIds)
+            try
             {
-                var hasPassedPrerequisite = passedPrerequisites
-                    .SelectMany(courseOffering => courseOffering.StudentCourses)
-                    .Any(studentCourse => studentCourse.CourseOffering.CourseId == prerequisiteId && studentCourse.StatusId == (int)RegistrationStatusCodeENUM.Passed);
-
-                if (!hasPassedPrerequisite)
+                var passedPrerequisites = await _courseOfferingDbAccess.GetStudentOfferingsByCourseIdListAsync(prerequisiteIds, studentId);
+                foreach(var prerequisiteId in prerequisiteIds)
                 {
-                    return false;
+                    var hasPassedPrerequisite = passedPrerequisites
+                        .SelectMany(courseOffering => courseOffering.StudentCourses)
+                        .Any(studentCourse => studentCourse.CourseOffering.CourseId == prerequisiteId && studentCourse.StatusId == (int)RegistrationStatusCodeENUM.Passed);
+
+                    if (!hasPassedPrerequisite)
+                    {
+                        return false;
+                    }
                 }
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(
+                    exception,
+                    "Failed to check prerequisites for student {StudentId} and course offering {CourseOfferingId}.",
+                    studentId,
+                    courseOfferingId);
+                return false;
             }
         }
 
@@ -67,9 +112,20 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
             CreatedAt = DateTime.UtcNow
         };
 
-        await _studentCourseDbAccess.CreateAsync(newStudentCourse);
-
-        return true;
+        try
+        {
+            await _studentCourseDbAccess.CreateAsync(newStudentCourse);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "Failed to create the course request for student {StudentId} and course offering {CourseOfferingId}.",
+                studentId,
+                courseOfferingId);
+            return false;
+        }
     }
     
 }

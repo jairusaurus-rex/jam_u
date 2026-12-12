@@ -2,7 +2,9 @@ namespace StudentRegistration.Api.DTOs;
 
 public sealed class CourseListDto
 {
-    public int Id { get; set; }
+
+    public int OfferingId { get; set; }
+    public int CourseId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string CourseNumber { get; set; } = string.Empty;
 

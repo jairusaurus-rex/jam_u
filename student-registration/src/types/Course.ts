@@ -6,7 +6,8 @@ export interface CoursePrerequisite {
 }
 
 export type Course = {
-  id: number
+  offeringId: number
+  courseId: number
   name: string
   courseNumber: string
   department: string

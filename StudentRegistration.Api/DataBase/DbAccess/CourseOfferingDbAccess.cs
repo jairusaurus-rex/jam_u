@@ -36,7 +36,8 @@ public sealed class CourseOfferingDbAccess : ICourseOfferingDbAccess
 
         return offerings.Select(offering => new CourseListDto
         {
-            Id = offering.Course.Id,
+            OfferingId = offering.Id,
+            CourseId = offering.Course.Id,
             Name = offering.Course.Name,
             CourseNumber = offering.Course.CourseNumber,
             Department = offering.Course.Department,
