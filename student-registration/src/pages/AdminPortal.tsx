@@ -73,24 +73,34 @@ export const AdminPortal = () => {
   const handleOverride = async (courseOfferedId: number, studentId: number, statusId: number) => {
     if (isLoading) return
     
-        setIsLoading(true)
-        setModalMessage(null)
-    
-        try {
-          const result = await adminOverrideStudentCourse({ studentId: studentId, courseOfferedId: courseOfferedId , adminId: userId, statusId: statusId})
-          setModalMessage({ title: 'Course Request', message: result.message })
-          // #!# reload getCourseRequests to make sure all data is current is there is a lot of cross over
-          
-        } catch (requestError: unknown) {
-          const message =
-            requestError instanceof Error
-              ? requestError.message
-              : 'Unable to request this course.'
-          console.error('Failed to request course:', requestError)
-          setModalMessage({ title: 'Course Request Failed', message })
-        } finally {
-          setIsLoading(false)
-        }
+    setIsLoading(true)
+    setModalMessage(null)
+
+    try {
+      const result = await adminOverrideStudentCourse({ studentId: studentId, courseOfferedId: courseOfferedId , adminId: userId, statusId: statusId})
+      setModalMessage({ title: 'Course Request', message: result.message })
+
+      try {
+        const refreshedRequests = await getCourseRequests()
+        setRequests(refreshedRequests)
+      } catch (refreshError: unknown) {
+        const message =
+          refreshError instanceof Error
+            ? refreshError.message
+            : 'Unable to refresh the course requests.'
+        console.error('Failed to refresh course requests:', refreshError)
+        setModalMessage({ title: 'Course Request Updated', message: `The request was updated, but the list could not be refreshed. ${message}` })
+      }
+    } catch (requestError: unknown) {
+      const message =
+        requestError instanceof Error
+          ? requestError.message
+          : 'Unable to request this course.'
+      console.error('Failed to request course:', requestError)
+      setModalMessage({ title: 'Course Request Failed', message })
+    } finally {
+      setIsLoading(false)
+    }
   }
   return (
     <>
