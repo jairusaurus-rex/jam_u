@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { CourseCard } from '../components/CourseCard'
 import { LoadingOverlay } from '../components/LoadingOverlay'
+import { MessageModal } from '../components/MessageModal'
 import { getCoursesByUserId } from '../services/coursesService'
 import { requestStudentCourse } from '../services/studentCourseService'
 import { registrationStatusesENUM } from '../types/Enum'
@@ -31,7 +32,7 @@ export const StudentPortal = () => {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
+  const [modalMessage, setModalMessage] = useState<{ title: string; message: string } | null>(null)
   const [requestingCourseId, setRequestingCourseId] = useState<number | null>(null)
 
   useEffect(() => {
@@ -131,11 +132,11 @@ export const StudentPortal = () => {
 
     setRequestingCourseId(id)
     setError('')
-    setSuccessMessage('')
+    setModalMessage(null)
 
     try {
       const result = await requestStudentCourse({ studentId: userId, courseId: id })
-      setSuccessMessage(result.message)
+      setModalMessage({ title: 'Course Request', message: result.message })
       setCourses((currentCourses) =>
         currentCourses.map((course) =>
           course.offeringId === id
@@ -153,7 +154,7 @@ export const StudentPortal = () => {
           ? requestError.message
           : 'Unable to request this course.'
       console.error('Failed to request course:', requestError)
-      setError(message)
+      setModalMessage({ title: 'Course Request Failed', message })
     } finally {
       setRequestingCourseId(null)
     }
@@ -277,9 +278,15 @@ export const StudentPortal = () => {
       </section>
             <hr></hr>
       {error && <p className="text-red-700 dark:text-red-400" role="alert">{error}</p>}
-      {successMessage && <p className="text-green-700 dark:text-green-400" role="status">{successMessage}</p>}
       {!isLoading && !error && filteredSemesters.length === 0 && (
         <p className="text-slate-600 dark:text-slate-300">No courses found.</p>
+      )}
+      {modalMessage && (
+        <MessageModal
+          title={modalMessage.title}
+          message={modalMessage.message}
+          onClose={() => setModalMessage(null)}
+        />
       )}
       {!isLoading && !error && filteredSemesters.length > 0 && (
         <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
