@@ -1,6 +1,7 @@
 using StudentRegistration.Api.DbAccess.Interfaces;
 using StudentRegistration.Api.Enums;
 using StudentRegistration.Api.Models;
+using StudentRegistration.Api.DTOs;
 using StudentRegistration.Api.UseCases.Interfaces;
 using Microsoft.Extensions.Logging;
 
@@ -25,7 +26,7 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
         _logger = logger;
     }
 
-    public async Task<bool> SetStudentCourseRequestAsync(int studentId, int courseOfferingId)
+    public async Task<StudentCourseRequestResultDto> SetStudentCourseRequestAsync(int studentId, int courseOfferingId)
     {
         try
         {
@@ -33,7 +34,11 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
 
             if (studentCourse != null && studentCourse.StatusId != (int)RegistrationStatusCodeENUM.Dropped)
             {
-                return false;
+                return new StudentCourseRequestResultDto
+                {
+                    Success = false,
+                    Message = "The student already has an active request or registration for this course offering."
+                };
             }
         }
         catch (Exception exception)
@@ -43,7 +48,11 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
                 "Failed to check the current registration for student {StudentId} and course offering {CourseOfferingId}.",
                 studentId,
                 courseOfferingId);
-            return false;
+            return new StudentCourseRequestResultDto
+            {
+                Success = false,
+                Message = "Unable to check the student's current course registration."
+            };
         }
 
         Course courseHistory;
@@ -57,7 +66,11 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
 
             if (hasActiveCourse)
             {
-                return false;
+                return new StudentCourseRequestResultDto
+                {
+                    Success = false,
+                    Message = "The student is already registered for another offering of this course."
+                };
             }
         }
         catch (Exception exception)
@@ -67,7 +80,11 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
                 "Failed to check course history for student {StudentId} and course offering {CourseOfferingId}.",
                 studentId,
                 courseOfferingId);
-            return false;
+            return new StudentCourseRequestResultDto
+            {
+                Success = false,
+                Message = "Unable to check the student's course history."
+            };
         }
 
         var prerequisiteIds = 
@@ -88,7 +105,11 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
 
                     if (!hasPassedPrerequisite)
                     {
-                        return false;
+                        return new StudentCourseRequestResultDto
+                        {
+                            Success = false,
+                            Message = "The student has not passed all prerequisite courses."
+                        };
                     }
                 }
             }
@@ -99,7 +120,11 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
                     "Failed to check prerequisites for student {StudentId} and course offering {CourseOfferingId}.",
                     studentId,
                     courseOfferingId);
-                return false;
+                return new StudentCourseRequestResultDto
+                {
+                    Success = false,
+                    Message = "Unable to check the course prerequisites."
+                };
             }
         }
 
@@ -115,7 +140,11 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
         try
         {
             await _studentCourseDbAccess.CreateAsync(newStudentCourse);
-            return true;
+            return new StudentCourseRequestResultDto
+            {
+                Success = true,
+                Message = "Course request submitted successfully."
+            };
         }
         catch (Exception exception)
         {
@@ -124,7 +153,11 @@ public sealed class SetStudentCourseRequestUseCase : ISetStudentCourseRequestUse
                 "Failed to create the course request for student {StudentId} and course offering {CourseOfferingId}.",
                 studentId,
                 courseOfferingId);
-            return false;
+            return new StudentCourseRequestResultDto
+            {
+                Success = false,
+                Message = "Unable to submit the course request."
+            };
         }
     }
     

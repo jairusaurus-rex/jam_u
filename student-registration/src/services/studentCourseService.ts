@@ -3,10 +3,15 @@ export type StudentCourseRequest = {
   courseId: number
 }
 
+export type StudentCourseRequestResult = {
+  success: boolean
+  message: string
+}
+
 export const requestStudentCourse = async ({
   studentId,
   courseId,
-}: StudentCourseRequest): Promise<void> => {
+}: StudentCourseRequest): Promise<StudentCourseRequestResult> => {
   const response = await fetch('/api/studentcourse/request', {
     method: 'POST',
     headers: {
@@ -15,7 +20,15 @@ export const requestStudentCourse = async ({
     body: JSON.stringify({ studentId, courseId }),
   })
 
+  const result = await response.json().catch(() => null) as
+    | StudentCourseRequestResult
+    | { detail?: string; title?: string }
+    | null
+
   if (!response.ok) {
-    throw new Error(`Unable to request course (HTTP ${response.status}).`)
+    const detail = result && 'detail' in result ? result.detail : undefined
+    throw new Error(detail || `Unable to request course (HTTP ${response.status}).`)
   }
+
+  return result as StudentCourseRequestResult
 }

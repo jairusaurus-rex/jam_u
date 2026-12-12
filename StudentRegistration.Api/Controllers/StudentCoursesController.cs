@@ -31,20 +31,20 @@ public sealed class StudentCoursesController : ControllerBase
             });
         }
 
-        var canRequestCourse = await _setStudentCourseRequest.SetStudentCourseRequestAsync(
+        var result = await _setStudentCourseRequest.SetStudentCourseRequestAsync(
             request.StudentId,
             request.CourseId);
 
-        if (!canRequestCourse)
+        if (!result.Success)
         {
             return BadRequest(new ProblemDetails
             {
                 Status = StatusCodes.Status400BadRequest,
                 Title = "Course request not allowed.",
-                Detail = "The student already has an active request or registration for this course."
+                Detail = result.Message
             });
         }
 
-        return Ok();
+        return Ok(result);
     }
 }

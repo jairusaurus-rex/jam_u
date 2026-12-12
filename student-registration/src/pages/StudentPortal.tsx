@@ -31,6 +31,7 @@ export const StudentPortal = () => {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
   const [requestingCourseId, setRequestingCourseId] = useState<number | null>(null)
 
   useEffect(() => {
@@ -130,9 +131,11 @@ export const StudentPortal = () => {
 
     setRequestingCourseId(id)
     setError('')
+    setSuccessMessage('')
 
     try {
-      await requestStudentCourse({ studentId: userId, courseId: id })
+      const result = await requestStudentCourse({ studentId: userId, courseId: id })
+      setSuccessMessage(result.message)
       setCourses((currentCourses) =>
         currentCourses.map((course) =>
           course.offeringId === id
@@ -274,6 +277,7 @@ export const StudentPortal = () => {
       </section>
             <hr></hr>
       {error && <p className="text-red-700 dark:text-red-400" role="alert">{error}</p>}
+      {successMessage && <p className="text-green-700 dark:text-green-400" role="status">{successMessage}</p>}
       {!isLoading && !error && filteredSemesters.length === 0 && (
         <p className="text-slate-600 dark:text-slate-300">No courses found.</p>
       )}

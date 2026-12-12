@@ -12,8 +12,8 @@ export const CourseCard = ({ course, requestCourse }: CourseCardProps) => {
     open: 'bg-gray-100 text-gray-800 dark:bg-gray-950 dark:text-gray-300',
     accepted: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
     alreadyaccepted: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
-    requested: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300',
-    alreadyrequested: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300',
+    requested: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-600 dark:text-yellow-200',
+    alreadyrequested: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-600 dark:text-yellow-200',
     rejected: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
     dropped: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300',
   };
@@ -80,11 +80,9 @@ export const CourseCard = ({ course, requestCourse }: CourseCardProps) => {
       </div>
 
       {
-      (course.startDate && new Date(course.startDate) > new Date() && 
-      (course.status === '' || course.status.toLowerCase() === 'dropped') &&
-      course.prerequisites.every((p) => p.isPassed)) &&
+      true && //(course.startDate && new Date(course.startDate) > new Date() && (course.status === '' || course.status.toLowerCase() === 'dropped') && course.prerequisites.every((p) => p.isPassed)) &&
       <button 
-        className="mt-1 w-full rounded-lg  p-2 text-sm font-semibold transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
+        className="mt-1 w-full rounded-lg  p-2 text-sm font-semibold transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200"
         onClick={() => requestCourse(course.offeringId)}
         >
         Request Course
@@ -94,7 +92,7 @@ export const CourseCard = ({ course, requestCourse }: CourseCardProps) => {
       {
       (course.status.toLowerCase() === 'requested' || course.status.toLowerCase() === 'rejected') &&
       course.prerequisites.every((p) => p.isPassed) &&
-      <button className="mt-1 w-full rounded-lg  p-2 text-sm font-semibold transition hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300">
+      <button className="mt-1 w-full rounded-lg  p-2 text-sm font-semibold transition hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 bg-yellow-100 text-yellow-800 dark:bg-yellow-600 dark:text-yellow-300">
         Drop Course
       </button>
       
