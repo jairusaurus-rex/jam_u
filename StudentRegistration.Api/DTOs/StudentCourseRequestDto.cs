@@ -4,5 +4,5 @@ public sealed class StudentCourseRequestDto
 {
     public int StudentId { get; set; }
 
-    public int CourseId { get; set; }
+    public int CourseOfferedId { get; set; }
 }

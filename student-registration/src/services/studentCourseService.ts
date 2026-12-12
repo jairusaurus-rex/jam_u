@@ -2,7 +2,13 @@ import type { RequestCourseItemType } from "../types/RequestCourseListType"
 
 export type StudentCourseRequest = {
   studentId: number
-  courseId: number
+  courseOfferedId: number
+}
+export type AdminCourseRequest = {
+  studentId: number
+  courseOfferedId: number
+  adminId: number
+  statusId: number
 }
 
 export type StudentCourseRequestResult = {
@@ -24,7 +30,7 @@ export const getCourseRequests = async (): Promise<RequestCourseItemType[]> => {
 
 export const requestStudentCourse = async ({
   studentId,
-  courseId,
+  courseOfferedId: courseId,
 }: StudentCourseRequest): Promise<StudentCourseRequestResult> => {
   const response = await fetch('/api/studentcourse/request', {
     method: 'POST',
@@ -49,7 +55,7 @@ export const requestStudentCourse = async ({
 
 export const dropStudentCourse = async ({
   studentId,
-  courseId,
+  courseOfferedId: courseId,
 }: StudentCourseRequest): Promise<StudentCourseRequestResult> => {
   const response = await fetch('/api/studentcourse/drop', {
     method: 'POST',
@@ -57,6 +63,32 @@ export const dropStudentCourse = async ({
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ studentId, courseId }),
+  })
+
+  const result = await response.json().catch(() => null) as
+    | StudentCourseRequestResult
+    | { detail?: string; title?: string }
+    | null
+
+  if (!response.ok) {
+    const detail = result && 'detail' in result ? result.detail : undefined
+    throw new Error(detail || `Unable to request course (HTTP ${response.status}).`)
+  }
+
+  return result as StudentCourseRequestResult
+}
+export const adminOverrideStudentCourse = async ({
+  studentId,
+  courseOfferedId,
+  adminId,
+  statusId,
+}: AdminCourseRequest): Promise<StudentCourseRequestResult> => {
+  const response = await fetch('/api/studentcourse/drop', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ studentId, courseOfferedId, adminId, statusId }),
   })
 
   const result = await response.json().catch(() => null) as

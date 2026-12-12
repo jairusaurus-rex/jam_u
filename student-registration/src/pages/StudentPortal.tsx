@@ -127,7 +127,7 @@ export const StudentPortal = () => {
     setModalMessage(null)
 
     try {
-      const result = await requestStudentCourse({ studentId: userId, courseId: id })
+      const result = await requestStudentCourse({ studentId: userId, courseOfferedId: id })
       setModalMessage({ title: 'Course Request', message: result.message })
       setCourses((currentCourses) =>
         currentCourses.map((course) =>
@@ -159,7 +159,7 @@ export const StudentPortal = () => {
     setModalMessage(null)
 
     try {
-      const result = await dropStudentCourse({ studentId: userId, courseId: id })
+      const result = await dropStudentCourse({ studentId: userId, courseOfferedId: id })
       setModalMessage({ title: 'Course Dropped', message: result.message })
       setCourses((currentCourses) =>
         currentCourses.map((course) =>

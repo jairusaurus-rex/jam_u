@@ -11,6 +11,7 @@ public static class UseCaseServiceCollectionExtensions
         services.AddScoped<ISetStudentCourseRequestUseCase, SetStudentCourseRequestUseCase>();
         services.AddScoped<ISetStudentCourseDropUseCase, SetStudentCourseDropUseCase>();
         services.AddScoped<IGetRequestedCoursesUseCase, GetRequestedCoursesUseCase>();
+        services.AddScoped<ISetStudentCourseAdminOverrideUseCase, SetStudentCourseAdminOverrideUseCase>();
         return services;
     }
 }

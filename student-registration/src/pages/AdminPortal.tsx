@@ -7,7 +7,7 @@ import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
 import { RequestCourseCard } from '../components/RequestCourseCard'
-import { getCourseRequests } from '../services/studentCourseService'
+import { adminOverrideStudentCourse, getCourseRequests } from '../services/studentCourseService'
 import type { RequestCourseItemType } from '../types/RequestCourseListType'
 
 
@@ -70,14 +70,28 @@ export const AdminPortal = () => {
 
   }, [requests, searchString])
 
-  const handleRejectRequeste = async (studentCourseId: number, studentId: number) => {
+  const handleOverride = async (courseOfferedId: number, studentId: number, statusId: number) => {
+    if (isLoading) return
     
-  }
-
-  const handleAcceptRequest = async (studentCourseId: number, studentId: number) => {
+        setIsLoading(true)
+        setModalMessage(null)
     
+        try {
+          const result = await adminOverrideStudentCourse({ studentId: studentId, courseOfferedId: courseOfferedId , adminId: userId, statusId: statusId})
+          setModalMessage({ title: 'Course Request', message: result.message })
+          // #!# reload getCourseRequests to make sure all data is current is there is a lot of cross over
+          
+        } catch (requestError: unknown) {
+          const message =
+            requestError instanceof Error
+              ? requestError.message
+              : 'Unable to request this course.'
+          console.error('Failed to request course:', requestError)
+          setModalMessage({ title: 'Course Request Failed', message })
+        } finally {
+          setIsLoading(false)
+        }
   }
-
   return (
     <>
     <LoadingOverlay
@@ -139,8 +153,7 @@ export const AdminPortal = () => {
             <RequestCourseCard
               key={request.studentCourseId}
               request={request}
-              rejectRequest={handleRejectRequeste}
-              acceptRequest={handleAcceptRequest}
+              adminOverride={handleOverride}
             />
           ))}
         </div>

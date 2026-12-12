@@ -1,14 +1,14 @@
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
 import type { RequestCourseItemType } from '../types/RequestCourseListType'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { registrationStatusCodesENUM } from '../types/Enum';
 
 interface RequestCourseCardProps {
   request: RequestCourseItemType,
-  rejectRequest: (studentCourseId: number, studentId: number) => void;
-  acceptRequest: (studentCourseId: number, studentId: number) => void;
+  adminOverride: (studentCourseId: number, studentId: number, statusId: number) => void;
 }
 
-export const RequestCourseCard = ({ request, rejectRequest, acceptRequest }: RequestCourseCardProps) => {
+export const RequestCourseCard = ({ request, adminOverride }: RequestCourseCardProps) => {
   const statusColors: Record<string, string> = {
     passed: 'text-green-800 dark:text-green-300',
     alreadypassed: 'text-green-800 dark:text-green-300',
@@ -125,13 +125,13 @@ export const RequestCourseCard = ({ request, rejectRequest, acceptRequest }: Req
       <div className="grid grid-cols-2 gap-1 sm:gap-2 md:gap-3 lg:gap-3 xl:gap-4">
         <button
           className="w-full rounded-lg p-2 text-sm font-semibold transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 bg-gray-100 text-gray-800 dark:bg-gray-950 dark:text-gray-200"
-          onClick={() => rejectRequest(request.studentCourseId, request.studentId)}
+          onClick={() => adminOverride(request.studentCourseId, request.studentId, registrationStatusCodesENUM.REJECTED)}
         >
           Reject
         </button>
         <button 
         className="w-full rounded-lg p-2 text-sm font-semibold transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200"
-        onClick={() => acceptRequest(request.studentCourseId, request.studentId)}
+        onClick={() => adminOverride(request.studentCourseId, request.studentId, registrationStatusCodesENUM.ACCEPTED)}
         >
           Accept
         </button>

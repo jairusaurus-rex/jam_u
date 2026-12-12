@@ -29,7 +29,7 @@ public sealed class StudentCoursesController : ControllerBase
     public async Task<IActionResult> RequestCourse(
         [FromBody] StudentCourseRequestDto request)
     {
-        if (request.StudentId <= 0 || request.CourseId <= 0)
+        if (request.StudentId <= 0 || request.CourseOfferedId <= 0)
         {
             return BadRequest(new ProblemDetails
             {
@@ -41,7 +41,7 @@ public sealed class StudentCoursesController : ControllerBase
 
         var result = await _setStudentCourseRequest.SetStudentCourseRequestAsync(
             request.StudentId,
-            request.CourseId);
+            request.CourseOfferedId);
 
         if (!result.Success)
         {
@@ -63,7 +63,7 @@ public sealed class StudentCoursesController : ControllerBase
     public async Task<IActionResult> DropCourse(
         [FromBody] StudentCourseRequestDto request)
     {
-        if (request.StudentId <= 0 || request.CourseId <= 0)
+        if (request.StudentId <= 0 || request.CourseOfferedId <= 0)
         {
             return BadRequest(new ProblemDetails
             {
@@ -75,7 +75,7 @@ public sealed class StudentCoursesController : ControllerBase
 
         var result = await _setStudentCourseDrop.SetStudentCourseDropAsync(
             request.StudentId,
-            request.CourseId);
+            request.CourseOfferedId);
 
         if (!result.Success)
         {
@@ -90,6 +90,7 @@ public sealed class StudentCoursesController : ControllerBase
         return Ok(result);
     }
 
+    
     [HttpGet("requested")]
     [ProducesResponseType<IEnumerable<RequestCourseListDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -109,4 +110,38 @@ public sealed class StudentCoursesController : ControllerBase
                 title: "Unable to retrieve courses.");
         }
     }
+
+    [HttpPost("adminOverride")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> AdminOverride(
+        [FromBody] AdminStudentCourseOverrideDto request)
+    {
+        if (request.StudentId <= 0 || request.CourseOfferedId <= 0 || request.AdminId <=0 || request.StatusId <= 0)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Invalid student or course ID.",
+                Detail = "Student ID and course ID must be positive integers."
+            });
+        }
+
+        var result = await _setStudentCourseDrop.SetStudentCourseDropAsync(
+            request.StudentId,
+            request.CourseOfferedId);
+
+        if (!result.Success)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Course drop not allowed.",
+                Detail = result.Message
+            });
+        }
+
+        return Ok(result);
+    }
+
 }
