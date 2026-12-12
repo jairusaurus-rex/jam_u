@@ -10,19 +10,13 @@ namespace StudentRegistration.Api.UseCases;
 public sealed class SetStudentCourseDropUseCase : ISetStudentCourseDropUseCase
 {
     private readonly IStudentCourseDbAccess _studentCourseDbAccess;
-    private readonly ICourseDbAccess _courseDbAccess;
-    private readonly ICourseOfferingDbAccess _courseOfferingDbAccess;
     private readonly ILogger<SetStudentCourseDropUseCase> _logger;
 
     public SetStudentCourseDropUseCase(
         IStudentCourseDbAccess studentCourseDbAccess,
-        ICourseDbAccess courseDbAccess,
-        ICourseOfferingDbAccess courseOfferingDbAccess,
         ILogger<SetStudentCourseDropUseCase> logger)
     {
         _studentCourseDbAccess = studentCourseDbAccess;
-        _courseDbAccess = courseDbAccess;
-        _courseOfferingDbAccess = courseOfferingDbAccess;
         _logger = logger;
     }
 
