@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
+import { RequestCourseCard } from '../components/RequestCourseCard'
 import { getCourseRequests } from '../services/studentCourseService'
 import type { RequestCourseListType } from '../types/RequestCourseListType'
 
@@ -65,6 +66,7 @@ export const AdminPortal = () => {
 
       return true
     })
+    setFilteredRequests(filteredCourses)
 
   }, [requests, searchString])
 
@@ -77,7 +79,7 @@ export const AdminPortal = () => {
     <main className="mx-auto w-full max-w-7xl px-4 py-8 text-left sm:px-6 lg:px-8">
       <header className="mb-4">
         <h1 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">
-          Student Portal
+          Admin Portal
         </h1>
       </header>
 
@@ -125,12 +127,12 @@ export const AdminPortal = () => {
         />
       )}
       { filteredRequests.length > 0 && (
-        <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredRequests.map((request, index) => (
-            // request card goes here
-            <>
-            
-            </>
+        <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 ">
+          {filteredRequests.map((request) => (
+            <RequestCourseCard
+              key={request.studentCourseId}
+              request={request}
+            />
           ))}
         </div>
       )}
