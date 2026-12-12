@@ -19,20 +19,26 @@ public sealed class CourseDbAccess : ICourseDbAccess
 
     public async Task<Course> GetStudentCourseHistoryByOfferingIdAsync(int offeringId, int userId)
     {
-        var course = await _dbContext.CourseOfferings
+        var courseOffering = await _dbContext.CourseOfferings
             .AsNoTracking()
-            .Where(co => co.Id == offeringId)
-            .Select(co => co.Course)
+            .FirstOrDefaultAsync(sc => sc.Id == offeringId);
+
+        if (courseOffering is null)
+        {
+            throw new KeyNotFoundException($"Course offering {offeringId} was not found.");
+        }
+
+        var course = await _dbContext.Courses
+            .AsNoTracking()
             .Include(c => c.PrerequisiteCourses)
             .Include(c => c.CourseOfferings)
-                .ThenInclude(co => co.StudentCourses
-                    .Where(sc => sc.UserId == userId)
-                    .OrderByDescending(sc => sc.CreatedAt)
-                    .ThenByDescending(sc => sc.Id)
-                    .Take(1))
-            .FirstOrDefaultAsync();
+            .ThenInclude(co => co.StudentCourses
+            .Where(studentCourse => studentCourse.UserId == userId)
+                .OrderByDescending(studentCourse => studentCourse.CreatedAt)
+                .ThenByDescending(studentCourse => studentCourse.Id)
+                .Take(1))
+            .FirstOrDefaultAsync(c => c.Id == courseOffering.CourseId);
 
-        return course ?? throw new KeyNotFoundException(
-            $"Course offering {offeringId} or its associated course was not found.");
+        return course ?? throw new KeyNotFoundException($"Course {courseOffering.CourseId} was not found.");
     }
 }
