@@ -89,6 +89,7 @@ export const StudentPortal = () => {
           course.courseNumber,
           course.department,
           course.semester,
+          course.status,
           String(course.year),
         ].some((value) => value.toLowerCase().includes(searchTerm))
       if (!matchesSearch) return false
