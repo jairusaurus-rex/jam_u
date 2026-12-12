@@ -1,11 +1,7 @@
-export interface CoursePrerequisite {
-  id: number
-  name: string
-  courseNumber: string
-  isPassed: boolean
-}
+import type { CoursePrerequisiteType } from "./CoursePrerequisiteType"
 
-export type Course = {
+
+export type CourseItemType = {
   offeringId: number
   courseId: number
   name: string
@@ -17,5 +13,5 @@ export type Course = {
   year: number
   status: string
   statusId: number
-  prerequisites: CoursePrerequisite[]
+  prerequisites: CoursePrerequisiteType[]
 }

@@ -1,13 +1,13 @@
-import type { Course } from '../types/Course'
+import type { CourseItemType } from '../types/CourseType'
 
-export const getCoursesByUserId = async (userId: number): Promise<Course[]> => {
+export const getCoursesByUserId = async (userId: number): Promise<CourseItemType[]> => {
   const response = await fetch(`/api/courses/${userId}`)
 
   if (!response.ok) {
     throw new Error(`Unable to retrieve courses (HTTP ${response.status}).`)
   }
 
-  const courses: Course[] = await response.json()
+  const courses: CourseItemType[] = await response.json()
   console.log(`Courses for user ${userId}:`, courses)
   return courses
 }

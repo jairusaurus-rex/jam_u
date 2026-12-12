@@ -1,0 +1,142 @@
+
+
+
+import { useEffect, useState } from 'react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+import { LoadingOverlay } from '../components/LoadingOverlay'
+import { MessageModal } from '../components/MessageModal'
+import { getCourseRequests } from '../services/studentCourseService'
+import type { RequestCourseListType } from '../types/RequestCourseListType'
+
+
+export const AdminPortal = () => {
+  const userId = 5
+  const [requests, setRequests] = useState<RequestCourseListType[]>([])
+  const [filteredRequests, setFilteredRequests] = useState<RequestCourseListType[]>([])
+  const [searchString, setSearchString] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
+  const [modalMessage, setModalMessage] = useState<{ title: string; message: string } | null>(null)
+
+  useEffect(() => {
+    let isActive = true
+
+    getCourseRequests()
+      .then((loadedRequests) => {
+        if (isActive) {
+          setRequests(loadedRequests)
+        }
+      })
+      .catch((requestError: unknown) => {
+        const message =
+          requestError instanceof Error ? requestError.message : 'An unexpected error occurred.'
+        console.error('Failed to load courses:', requestError)
+        if (isActive) {
+          setModalMessage({ title: 'Error', message })
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false)
+        }
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [userId])
+
+  useEffect(() => {
+    
+    const searchTerm = searchString.trim().toLowerCase()
+    const filteredCourses = requests.filter((request) => {
+      const matchesSearch =
+        !searchTerm ||
+        [
+          request.courseName,
+          request.courseNumber,
+          request.department,
+          request.semester,
+          request.studentFirstName,
+          request.studentLastName,
+          String(request.year),
+        ].some((value) => value.toLowerCase().includes(searchTerm))
+      if (!matchesSearch) return false
+
+      return true
+    })
+
+  }, [requests, searchString])
+
+
+  return (
+    <>
+    <LoadingOverlay
+      isLoading={isLoading}
+    />
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 text-left sm:px-6 lg:px-8">
+      <header className="mb-4">
+        <h1 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">
+          Student Portal
+        </h1>
+      </header>
+
+      <section
+        aria-label="Course filters"
+        className="m-2 gap-2 grid grid-cols-1 gap-4sm:grid-cols-2 lg:grid-cols-[1.1fr_1.3fr_1fr_1.6fr]"
+      >
+          
+
+        <div>
+          <label
+            htmlFor="course-search"
+            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          >
+            Search
+          </label>
+          <div className="relative">
+            <FontAwesomeIcon
+              icon={faMagnifyingGlass}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              id="course-search"
+              type="search"
+              value={searchString}
+              onChange={(event) =>
+                setSearchString(event.target.value)
+              }
+              placeholder="Search courses..."
+              className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-green-500 dark:focus:ring-green-500/20"
+            />
+          </div>
+        </div>
+      </section>
+            <hr></hr>
+      {!isLoading  && filteredRequests.length === 0 && (
+        <p className="text-slate-600 dark:text-slate-300">No requests found.</p>
+      )}
+      {modalMessage && (
+        <MessageModal
+          title={modalMessage.title}
+          message={modalMessage.message}
+          onClose={() => setModalMessage(null)}
+        />
+      )}
+      { filteredRequests.length > 0 && (
+        <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredRequests.map((request, index) => (
+            // request card goes here
+            <>
+            
+            </>
+          ))}
+        </div>
+      )}
+    </main>
+    </>
+  )
+};
+
+export default AdminPortal;

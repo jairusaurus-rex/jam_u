@@ -10,20 +10,14 @@ import { MessageModal } from '../components/MessageModal'
 import { getCoursesByUserId } from '../services/coursesService'
 import { dropStudentCourse, requestStudentCourse } from '../services/studentCourseService'
 import { registrationStatusesENUM } from '../types/Enum'
-import type { Course } from '../types/Course'
-
-type CourseFilters = {
-  list: 'available' | 'my-stuff'
-  semester: string
-  sort: 'name' | 'department' | 'semester'
-  search: string
-}
+import type { CourseItemType } from '../types/CourseType'
+import type { CourseFilters } from '../types/CourseFilters'
 
 export const StudentPortal = () => {
   const userId = 1
-  const [courses, setCourses] = useState<Course[]>([])
+  const [courses, setCourses] = useState<CourseItemType[]>([])
   const [semesters, setSemesters] = useState<string[]>([])
-  const [filteredSemesters, setFilteredSemesters] = useState<Course[]>([])
+  const [filteredCourses, setFilteredCourses] = useState<CourseItemType[]>([])
   const [filters, setFilters] = useState<CourseFilters>({
     list: 'available',
     semester: 'All',
@@ -123,7 +117,7 @@ export const StudentPortal = () => {
       return descending ? -comparison : comparison
     })
 
-    setFilteredSemesters(filteredCourses)
+    setFilteredCourses(filteredCourses)
   }, [courses, filters])
 
   const handleRequestCourse = async (id: number) => {
@@ -306,7 +300,7 @@ export const StudentPortal = () => {
         </div>
       </section>
             <hr></hr>
-      {!isLoading  && filteredSemesters.length === 0 && (
+      {!isLoading  && filteredCourses.length === 0 && (
         <p className="text-slate-600 dark:text-slate-300">No courses found.</p>
       )}
       {modalMessage && (
@@ -316,12 +310,12 @@ export const StudentPortal = () => {
           onClose={() => setModalMessage(null)}
         />
       )}
-      { filteredSemesters.length > 0 && (
+      { filteredCourses.length > 0 && (
         <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredSemesters.map((course, index) => (
+          {filteredCourses.map((filteredCourse, index) => (
             <CourseCard
-              key={`${course.offeringId}-${course.year}-${course.semester}-${course.startDate ?? 'undated'}-${index}`}
-              course={course}
+              key={`${filteredCourse.offeringId}-${filteredCourse.year}-${filteredCourse.semester}-${filteredCourse.startDate ?? 'undated'}-${index}`}
+              course={filteredCourse}
               requestCourse={handleRequestCourse}
               dropCourse={handleDropCourse}
             />

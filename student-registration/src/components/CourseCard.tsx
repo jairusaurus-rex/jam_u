@@ -1,7 +1,7 @@
-import type { Course } from '../types/Course'
+import type { CourseItemType } from '../types/CourseType'
 
 interface CourseCardProps {
-  course: Course,
+  course: CourseItemType,
   requestCourse: (id: number) => void;
   dropCourse: (id: number) => void;
 }
