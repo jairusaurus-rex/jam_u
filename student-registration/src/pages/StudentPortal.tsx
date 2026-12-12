@@ -8,7 +8,7 @@ import { CourseCard } from '../components/CourseCard'
 import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
 import { getCoursesByUserId } from '../services/coursesService'
-import { requestStudentCourse } from '../services/studentCourseService'
+import { dropStudentCourse, requestStudentCourse } from '../services/studentCourseService'
 import { registrationStatusesENUM } from '../types/Enum'
 import type { Course } from '../types/Course'
 
@@ -31,9 +31,7 @@ export const StudentPortal = () => {
     search: '',
   })
   const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState('')
   const [modalMessage, setModalMessage] = useState<{ title: string; message: string } | null>(null)
-  const [requestingCourseId, setRequestingCourseId] = useState<number | null>(null)
 
   useEffect(() => {
     let isActive = true
@@ -59,7 +57,7 @@ export const StudentPortal = () => {
           requestError instanceof Error ? requestError.message : 'An unexpected error occurred.'
         console.error('Failed to load courses:', requestError)
         if (isActive) {
-          setError(message)
+          setModalMessage({ title: 'Error', message })
         }
       })
       .finally(() => {
@@ -128,10 +126,9 @@ export const StudentPortal = () => {
   }, [courses, filters])
 
   const handleRequestCourse = async (id: number) => {
-    if (requestingCourseId !== null) return
+    if (isLoading !== null) return
 
-    setRequestingCourseId(id)
-    setError('')
+    setIsLoading(true)
     setModalMessage(null)
 
     try {
@@ -156,15 +153,46 @@ export const StudentPortal = () => {
       console.error('Failed to request course:', requestError)
       setModalMessage({ title: 'Course Request Failed', message })
     } finally {
-      setRequestingCourseId(null)
+      setIsLoading(false)
+    }
+  }
+
+  const handleDropCourse = async (id: number) => {
+    if (isLoading !== null) return
+
+    setIsLoading(true)
+    setModalMessage(null)
+
+    try {
+      const result = await dropStudentCourse({ studentId: userId, courseId: id })
+      setModalMessage({ title: 'Course Dropped', message: result.message })
+      setCourses((currentCourses) =>
+        currentCourses.map((course) =>
+          course.offeringId === id
+            ? {
+                ...course,
+                status: registrationStatusesENUM.REQUESTED,
+                statusId: 1,
+              }
+            : course,
+        ),
+      )
+    } catch (requestError: unknown) {
+      const message =
+        requestError instanceof Error
+          ? requestError.message
+          : 'Unable to request this course.'
+      console.error('Failed to request course:', requestError)
+      setModalMessage({ title: 'Course Request Failed', message })
+    } finally {
+      setIsLoading(false)
     }
   }
 
   return (
     <>
     <LoadingOverlay
-      isLoading={isLoading || requestingCourseId !== null}
-      message={requestingCourseId !== null ? 'Requesting course...' : 'Loading courses...'}
+      isLoading={isLoading}
     />
     <main className="mx-auto w-full max-w-7xl px-4 py-8 text-left sm:px-6 lg:px-8">
       <header className="mb-4">
@@ -277,8 +305,7 @@ export const StudentPortal = () => {
         </div>
       </section>
             <hr></hr>
-      {error && <p className="text-red-700 dark:text-red-400" role="alert">{error}</p>}
-      {!isLoading && !error && filteredSemesters.length === 0 && (
+      {!isLoading  && filteredSemesters.length === 0 && (
         <p className="text-slate-600 dark:text-slate-300">No courses found.</p>
       )}
       {modalMessage && (
@@ -288,13 +315,14 @@ export const StudentPortal = () => {
           onClose={() => setModalMessage(null)}
         />
       )}
-      {!isLoading && !error && filteredSemesters.length > 0 && (
+      {!isLoading  && filteredSemesters.length > 0 && (
         <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredSemesters.map((course, index) => (
             <CourseCard
               key={`${course.offeringId}-${course.year}-${course.semester}-${course.startDate ?? 'undated'}-${index}`}
               course={course}
               requestCourse={handleRequestCourse}
+              dropCourse={handleDropCourse}
             />
           ))}
         </div>
