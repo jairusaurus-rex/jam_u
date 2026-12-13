@@ -2,16 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
-
-type LoginResponse = {
-  accessToken: string
-  role: string
-}
-
-type ProblemDetails = {
-  detail?: string
-  title?: string
-}
+import { loginUser } from '../services/authService'
 
 export const Login = () => {
   const navigate = useNavigate()
@@ -26,34 +17,7 @@ export const Login = () => {
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/users/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      })
-      const result = await response.json().catch(() => null) as
-        | LoginResponse
-        | ProblemDetails
-        | null
-
-      if (!response.ok) {
-        const message =
-          result && 'detail' in result && result.detail
-            ? result.detail
-            : result && 'title' in result && result.title
-              ? result.title
-              : 'Unable to sign in. Check your email and password.'
-        throw new Error(message)
-      }
-
-      if (
-        !result ||
-        !('accessToken' in result) ||
-        !result.accessToken ||
-        !('role' in result)
-      ) {
-        throw new Error('The server returned an invalid login response.')
-      }
+      const result = await loginUser({ email, password })
 
       sessionStorage.setItem('accessToken', result.accessToken)
       navigate(result.role.toLowerCase() === 'admin' ? '/admin-portal' : '/student-portal')
