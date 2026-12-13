@@ -6,6 +6,11 @@ using StudentRegistration.Api.Authentication;
 using StudentRegistration.Api.DataBase;
 using StudentRegistration.Api.UseCases;
 
+using Microsoft.AspNetCore.Identity;
+using StudentRegistration.Api.Models;
+
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
@@ -59,5 +64,24 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+/*
+if (app.Environment.IsDevelopment())
+{
+    var hasher = new PasswordHasher<User>();
+    var users = new[]
+    {
+        new User { Id = 1, Email = "alicej@jamu.edu" },
+        new User { Id = 2, Email = "bobs@jamu.edu" },
+        new User { Id = 3, Email = "charlieb@jamu.edu" },
+        new User { Id = 4, Email = "dianaj@jamu.edu" },
+        new User { Id = 5, Email = "adminu@jamu.edu" }
+    };
+
+    foreach (var user in users)
+    {
+        Console.WriteLine($"{user.Email}\t{hasher.HashPassword(user, "example")}");
+    }
+}
+*/
 
 app.Run();
