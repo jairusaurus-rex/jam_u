@@ -15,8 +15,10 @@ export type StudentCourseRequestResult = {
 }
 
 export const getCourseRequests = async (): Promise<RequestCourseItemType[]> => {
-  const response = await fetch(`/api/studentcourse/requested`)
-
+  const accessToken = sessionStorage.getItem('accessToken')
+  const response = await fetch(`/api/studentcourse/requested`, {
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+  })
   if (!response.ok) {
     throw new Error(`Unable to retrieve course requests (HTTP ${response.status}).`)
   }
@@ -82,10 +84,12 @@ export const adminOverrideStudentCourse = async ({
   courseOfferedId,
   statusId,
 }: AdminCourseRequest): Promise<StudentCourseRequestResult> => {
+  const accessToken = sessionStorage.getItem('accessToken')
   const response = await fetch('/api/studentcourse/adminOverride', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },
     body: JSON.stringify({ studentId, courseOfferedId, statusId }),
   })

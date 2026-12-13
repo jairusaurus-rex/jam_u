@@ -1,7 +1,7 @@
 
 
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { CourseCard } from '../components/CourseCard'
@@ -26,11 +26,13 @@ export const StudentPortal = () => {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [modalMessage, setModalMessage] = useState<{ title: string; message: string } | null>(null)
+  const initialLoadRef = useRef<Promise<CourseItemType[]> | null>(null)
 
   useEffect(() => {
     let isActive = true
 
-    getCoursesByUserId()
+    initialLoadRef.current ??= getCoursesByUserId()
+    initialLoadRef.current
       .then((loadedCourses) => {
         if (isActive) {
           setCourses(loadedCourses)
@@ -63,7 +65,7 @@ export const StudentPortal = () => {
     return () => {
       isActive = false
     }
-  }, []) // #!# run once the page is loaded
+  }, [])
 
   useEffect(() => {
     const today = new Date()

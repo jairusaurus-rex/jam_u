@@ -1,7 +1,4 @@
-
-
-
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { LogoutButton } from '../components/LogoutButton'
@@ -18,11 +15,13 @@ export const AdminPortal = () => {
   const [searchString, setSearchString] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [modalMessage, setModalMessage] = useState<{ title: string; message: string } | null>(null)
+  const initialLoadRef = useRef<Promise<RequestCourseItemType[]> | null>(null)
 
   useEffect(() => {
     let isActive = true
 
-    getCourseRequests()
+    initialLoadRef.current ??= getCourseRequests()
+    initialLoadRef.current
       .then((loadedRequests) => {
         if (isActive) {
           setRequests(loadedRequests)
