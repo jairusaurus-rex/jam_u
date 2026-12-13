@@ -88,7 +88,7 @@ export const CourseCard = ({ course, requestCourse, dropCourse }: CourseCardProp
           className="w-full rounded-lg p-2 text-sm font-semibold transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200"
           onClick={() => requestCourse(course.offeringId)}
         >
-          Request Course
+          Request Course 
         </button>
         }
         {

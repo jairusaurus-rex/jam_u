@@ -121,6 +121,7 @@ export const StudentPortal = () => {
   }, [courses, filters])
 
   const handleRequestCourse = async (id: number) => {
+    console.log("############",id)
     if (isLoading) return
 
     setIsLoading(true)

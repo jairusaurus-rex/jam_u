@@ -30,14 +30,14 @@ export const getCourseRequests = async (): Promise<RequestCourseItemType[]> => {
 
 export const requestStudentCourse = async ({
   studentId,
-  courseOfferedId: courseId,
+  courseOfferedId,
 }: StudentCourseRequest): Promise<StudentCourseRequestResult> => {
   const response = await fetch('/api/studentcourse/request', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ studentId, courseId }),
+    body: JSON.stringify({ studentId, courseOfferedId }),
   })
 
   const result = await response.json().catch(() => null) as
@@ -55,14 +55,14 @@ export const requestStudentCourse = async ({
 
 export const dropStudentCourse = async ({
   studentId,
-  courseOfferedId: courseId,
+  courseOfferedId,
 }: StudentCourseRequest): Promise<StudentCourseRequestResult> => {
   const response = await fetch('/api/studentcourse/drop', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ studentId, courseId }),
+    body: JSON.stringify({ studentId, courseOfferedId }),
   })
 
   const result = await response.json().catch(() => null) as
