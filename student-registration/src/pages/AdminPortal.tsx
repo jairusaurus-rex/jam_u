@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+import { LogoutButton } from '../components/LogoutButton'
 import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
 import { RequestCourseCard } from '../components/RequestCourseCard'
@@ -108,10 +109,11 @@ export const AdminPortal = () => {
       isLoading={isLoading}
     />
     <main className="mx-auto w-full max-w-7xl px-4 py-8 text-left sm:px-6 lg:px-8">
-      <header className="mb-4">
+      <header className="mb-4 flex items-center justify-between gap-4">
         <h1 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">
           Admin Portal
         </h1>
+        <LogoutButton />
       </header>
 
       <section
