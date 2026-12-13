@@ -9,10 +9,14 @@ namespace StudentRegistration.Api.Controllers;
 public sealed class UsersController : ControllerBase
 {
     private readonly IGetAllUsersUseCase _getAllUsers;
+    private readonly ILoginUseCase _login;
 
-    public UsersController(IGetAllUsersUseCase getAllUsers)
+    public UsersController(
+        IGetAllUsersUseCase getAllUsers,
+        ILoginUseCase login)
     {
         _getAllUsers = getAllUsers;
+        _login = login;
     }
 
     [HttpGet]
@@ -22,5 +26,26 @@ public sealed class UsersController : ControllerBase
     {
         var users = await _getAllUsers.ExecuteAsync(cancellationToken);
         return Ok(users);
+    }
+
+    [HttpPost("login")]
+    [ProducesResponseType<LoginResponseDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<LoginResponseDto>> Login(
+        [FromBody] LoginRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _login.ExecuteAsync(request, cancellationToken);
+        if (result is null)
+        {
+            return Unauthorized(new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Invalid credentials.",
+                Detail = "The email or password is incorrect."
+            });
+        }
+
+        return Ok(result);
     }
 }

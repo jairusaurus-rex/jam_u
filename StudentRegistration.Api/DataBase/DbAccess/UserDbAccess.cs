@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using StudentRegistration.Api.Data;
 using StudentRegistration.Api.DbAccess.Interfaces;
 using StudentRegistration.Api.DTOs;
+using StudentRegistration.Api.Models;
 
 namespace StudentRegistration.Api.DbAccess;
 
@@ -27,5 +28,12 @@ public sealed class UserDbAccess : IUserDbAccess
                 Email = user.Email
             })
             .ToListAsync(cancellationToken);
+    }
+
+    public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken)
+    {
+        return _dbContext.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
     }
 }
