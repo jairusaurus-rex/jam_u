@@ -20,6 +20,7 @@ export const Login = () => {
       const result = await loginUser({ email, password })
 
       sessionStorage.setItem('accessToken', result.accessToken)
+      sessionStorage.setItem('role', result.role)
       navigate(result.role.toLowerCase() === 'admin' ? '/admin-portal' : '/student-portal')
     } catch (requestError: unknown) {
       setErrorMessage(

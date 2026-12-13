@@ -5,6 +5,7 @@ export const LogoutButton = () => {
 
   const handleLogout = () => {
     sessionStorage.removeItem('accessToken')
+    sessionStorage.removeItem('role')
     navigate('/', { replace: true })
   }
 
