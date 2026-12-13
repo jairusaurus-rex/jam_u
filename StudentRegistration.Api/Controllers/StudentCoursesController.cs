@@ -137,7 +137,7 @@ public sealed class StudentCoursesController : ControllerBase
             return BadRequest(new ProblemDetails
             {
                 Status = StatusCodes.Status400BadRequest,
-                Title = "Course drop not allowed.",
+                Title = "Course change not allowed.",
                 Detail = result.Message
             });
         }

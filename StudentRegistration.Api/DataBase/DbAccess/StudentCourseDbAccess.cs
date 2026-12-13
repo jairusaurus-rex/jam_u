@@ -37,7 +37,7 @@ public sealed class StudentCourseDbAccess : IStudentCourseDbAccess
         return studentCourse;
     }
 
-    public async Task<IEnumerable<RequestCourseListDto>> GetRequestCourseListByUserIdAsync()
+    public async Task<IEnumerable<RequestCourseListDto>> GetRequestCourseListdAsync()
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 

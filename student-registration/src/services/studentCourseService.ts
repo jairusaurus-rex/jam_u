@@ -1,4 +1,4 @@
-import type { RequestCourseItemType } from "../types/RequestCourseListType"
+import type { RequestCourseItemType } from "../types/RequestCourseItemType"
 
 export type StudentCourseRequest = {
   studentId: number

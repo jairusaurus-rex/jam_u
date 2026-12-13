@@ -24,7 +24,7 @@ public sealed class GetRequestedCoursesUseCase : IGetRequestedCoursesUseCase
     {
         try
         {
-            List<RequestCourseListDto> requests = (await _studentCourses.GetRequestCourseListByUserIdAsync()).ToList();
+            List<RequestCourseListDto> requests = (await _studentCourses.GetRequestCourseListdAsync()).ToList();
 
             
             foreach (var request in requests)

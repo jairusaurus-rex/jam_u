@@ -7,5 +7,5 @@ public interface IStudentCourseDbAccess
 {
     Task<StudentCourse?> GetStudentCourseByOfferingIdAsync(int offeringId, int userId);
     Task<StudentCourse> CreateAsync(StudentCourse studentCourse);
-    Task<IEnumerable<RequestCourseListDto>> GetRequestCourseListByUserIdAsync();
+    Task<IEnumerable<RequestCourseListDto>> GetRequestCourseListdAsync();
 }

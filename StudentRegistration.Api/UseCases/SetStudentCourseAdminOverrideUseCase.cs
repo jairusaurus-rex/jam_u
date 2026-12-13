@@ -38,7 +38,7 @@ public sealed class SetStudentCourseAdminOverrideUseCase : ISetStudentCourseAdmi
             return new StudentCourseRequestResultDto
             {
                 Success = true,
-                Message = "Course dropped successfully."
+                Message = "Course change successfully."
             };
         }
         catch (Exception exception)

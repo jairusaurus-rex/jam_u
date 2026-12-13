@@ -8,7 +8,7 @@ import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
 import { RequestCourseCard } from '../components/RequestCourseCard'
 import { adminOverrideStudentCourse, getCourseRequests } from '../services/studentCourseService'
-import type { RequestCourseItemType } from '../types/RequestCourseListType'
+import type { RequestCourseItemType } from '../types/RequestCourseItemType'
 
 
 export const AdminPortal = () => {
