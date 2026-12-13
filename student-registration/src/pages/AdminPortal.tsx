@@ -116,7 +116,7 @@ export const AdminPortal = () => {
 
       <section
         aria-label="Course filters"
-        className="m-2 gap-2 grid grid-cols-1 gap-4sm:grid-cols-2 lg:grid-cols-[1.1fr_1.3fr_1fr_1.6fr]"
+        className="m-2 gap-2 grid grid-cols-1 gap-4"
       >
           
 
