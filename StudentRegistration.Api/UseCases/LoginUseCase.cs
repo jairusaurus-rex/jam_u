@@ -32,12 +32,11 @@ public sealed class LoginUseCase : ILoginUseCase
     }
 
     public async Task<LoginResponseDto?> ExecuteAsync(
-        LoginRequestDto request,
-        CancellationToken cancellationToken)
+        LoginRequestDto request)
     {
         try
         {
-            var user = await _users.GetByEmailAsync(request.Email.Trim(), cancellationToken);
+            var user = await _users.GetByEmailAsync(request.Email.Trim());
             if (user is null)
             {
                 return null;

@@ -8,34 +8,22 @@ namespace StudentRegistration.Api.Controllers;
 [Route("api/[controller]")]
 public sealed class UsersController : ControllerBase
 {
-    private readonly IGetAllUsersUseCase _getAllUsers;
     private readonly ILoginUseCase _login;
 
     public UsersController(
-        IGetAllUsersUseCase getAllUsers,
         ILoginUseCase login)
     {
-        _getAllUsers = getAllUsers;
         _login = login;
     }
 
-    [HttpGet]
-    [ProducesResponseType<IReadOnlyList<UserDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<UserDto>>> GetAll(
-        CancellationToken cancellationToken)
-    {
-        var users = await _getAllUsers.ExecuteAsync(cancellationToken);
-        return Ok(users);
-    }
 
     [HttpPost("login")]
     [ProducesResponseType<LoginResponseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<LoginResponseDto>> Login(
-        [FromBody] LoginRequestDto request,
-        CancellationToken cancellationToken)
+        [FromBody] LoginRequestDto request)
     {
-        var result = await _login.ExecuteAsync(request, cancellationToken);
+        var result = await _login.ExecuteAsync(request);
         if (result is null)
         {
             return Unauthorized(new ProblemDetails

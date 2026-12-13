@@ -8,7 +8,6 @@ public static class UseCaseServiceCollectionExtensions
 {
     public static IServiceCollection AddUseCases(this IServiceCollection services)
     {
-        services.AddScoped<IGetAllUsersUseCase, GetAllUsersUseCase>();
         services.AddScoped<ILoginUseCase, LoginUseCase>();
         services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddScoped<IGetCoursesByUserIdUseCase, GetCoursesByUserIdUseCase>();

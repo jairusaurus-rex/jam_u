@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentRegistration.Api.DTOs;
 using StudentRegistration.Api.UseCases.Interfaces;
@@ -27,6 +28,7 @@ public sealed class StudentCoursesController : ControllerBase
     }
 
     [HttpPost("request")]
+    [Authorize(Roles = "Student")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RequestCourse(
@@ -59,8 +61,8 @@ public sealed class StudentCoursesController : ControllerBase
         return Ok(result);
     }
 
-
     [HttpPost("drop")]
+    [Authorize(Roles = "Student")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> DropCourse(
@@ -93,8 +95,8 @@ public sealed class StudentCoursesController : ControllerBase
         return Ok(result);
     }
 
-    
     [HttpGet("requested")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType<IEnumerable<RequestCourseListDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
@@ -114,7 +116,9 @@ public sealed class StudentCoursesController : ControllerBase
         }
     }
 
+
     [HttpPost("adminOverride")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> AdminOverride(

@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentRegistration.Api.DTOs;
 using StudentRegistration.Api.UseCases.Interfaces;
@@ -15,19 +17,21 @@ public sealed class CoursesController : ControllerBase
         _getCoursesByUserId = getCoursesByUserId;
     }
 
-    [HttpGet("{userId}")]
+    [HttpGet]
+    [Authorize(Roles = "Student")]
     [ProducesResponseType<IEnumerable<CourseListDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IEnumerable<CourseListDto>>> GetCoursesByUserId(int userId)
+    public async Task<ActionResult<IEnumerable<CourseListDto>>> GetCoursesByUserId()
     {
-        if (userId <= 0)
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||
+            userId <= 0)
         {
-            return BadRequest(new ProblemDetails
+            return Unauthorized(new ProblemDetails
             {
-                Status = StatusCodes.Status400BadRequest,
-                Title = "Invalid user ID.",
-                Detail = "The user ID must be a positive integer."
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Invalid user identity.",
+                Detail = "The authenticated user ID is missing or invalid."
             });
         }
 

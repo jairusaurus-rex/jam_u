@@ -31,7 +31,7 @@ export const StudentPortal = () => {
   useEffect(() => {
     let isActive = true
 
-    getCoursesByUserId(userId)
+    getCoursesByUserId()
       .then((loadedCourses) => {
         if (isActive) {
           setCourses(loadedCourses)
