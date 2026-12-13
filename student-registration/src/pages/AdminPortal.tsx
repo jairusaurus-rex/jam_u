@@ -118,8 +118,6 @@ export const AdminPortal = () => {
         aria-label="Course filters"
         className="m-2 gap-2 grid grid-cols-1 gap-4"
       >
-          
-
         <div>
           <label
             htmlFor="course-search"
