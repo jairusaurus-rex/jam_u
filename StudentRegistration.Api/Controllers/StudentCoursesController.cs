@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentRegistration.Api.DTOs;
@@ -30,11 +31,21 @@ public sealed class StudentCoursesController : ControllerBase
     [HttpPost("request")]
     [Authorize(Roles = "Student")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RequestCourse(
         [FromBody] StudentCourseRequestDto request)
     {
-        if (request.StudentId <= 0 || request.CourseOfferedId <= 0)
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||  userId <= 0)
+        {
+            return Unauthorized(new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Invalid user identity.",
+                Detail = "The authenticated user ID is missing or invalid."
+            });
+        }
+        if (request.CourseOfferedId <= 0)
         {
             return BadRequest(new ProblemDetails
             {
@@ -45,7 +56,7 @@ public sealed class StudentCoursesController : ControllerBase
         }
 
         var result = await _setStudentCourseRequest.SetStudentCourseRequestAsync(
-            request.StudentId,
+            userId,
             request.CourseOfferedId);
 
         if (!result.Success)
@@ -64,11 +75,21 @@ public sealed class StudentCoursesController : ControllerBase
     [HttpPost("drop")]
     [Authorize(Roles = "Student")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> DropCourse(
         [FromBody] StudentCourseRequestDto request)
     {
-        if (request.StudentId <= 0 || request.CourseOfferedId <= 0)
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||  userId <= 0)
+        {
+            return Unauthorized(new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Invalid user identity.",
+                Detail = "The authenticated user ID is missing or invalid."
+            });
+        }
+        if (request.CourseOfferedId <= 0)
         {
             return BadRequest(new ProblemDetails
             {
@@ -79,7 +100,7 @@ public sealed class StudentCoursesController : ControllerBase
         }
 
         var result = await _setStudentCourseDrop.SetStudentCourseDropAsync(
-            request.StudentId,
+            userId,
             request.CourseOfferedId);
 
         if (!result.Success)
@@ -99,6 +120,7 @@ public sealed class StudentCoursesController : ControllerBase
     [Authorize(Roles = "Admin")]
     [ProducesResponseType<IEnumerable<RequestCourseListDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<RequestCourseListDto>>> GetRequestedCourses()
     {
@@ -120,11 +142,21 @@ public sealed class StudentCoursesController : ControllerBase
     [HttpPost("adminOverride")]
     [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> AdminOverride(
         [FromBody] AdminStudentCourseOverrideDto request)
     {
-        if (request.StudentId <= 0 || request.CourseOfferedId <= 0 || request.AdminId <=0 || request.StatusId <= 0)
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||  userId <= 0)
+        {
+            return Unauthorized(new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Invalid user identity.",
+                Detail = "The authenticated user ID is missing or invalid."
+            });
+        }
+        if (request.StudentId <= 0 || request.CourseOfferedId <= 0 || request.StatusId <= 0)
         {
             return BadRequest(new ProblemDetails
             {
@@ -134,7 +166,7 @@ public sealed class StudentCoursesController : ControllerBase
             });
         }
 
-        var result = await _setStudentCourseAdminOverride.SetStudentCourseAdminOverrideAsync(request);
+        var result = await _setStudentCourseAdminOverride.SetStudentCourseAdminOverrideAsync(request, userId);
 
         if (!result.Success)
         {

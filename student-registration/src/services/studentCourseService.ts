@@ -1,13 +1,11 @@
 import type { RequestCourseItemType } from "../types/RequestCourseItemType"
 
 export type StudentCourseRequest = {
-  studentId: number
   courseOfferedId: number
 }
 export type AdminCourseRequest = {
   studentId: number
   courseOfferedId: number
-  adminId: number
   statusId: number
 }
 
@@ -29,15 +27,16 @@ export const getCourseRequests = async (): Promise<RequestCourseItemType[]> => {
 }
 
 export const requestStudentCourse = async ({
-  studentId,
   courseOfferedId,
 }: StudentCourseRequest): Promise<StudentCourseRequestResult> => {
+  const accessToken = sessionStorage.getItem('accessToken')
   const response = await fetch('/api/studentcourse/request', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },
-    body: JSON.stringify({ studentId, courseOfferedId }),
+    body: JSON.stringify({ courseOfferedId }),
   })
 
   const result = await response.json().catch(() => null) as
@@ -54,15 +53,16 @@ export const requestStudentCourse = async ({
 }
 
 export const dropStudentCourse = async ({
-  studentId,
   courseOfferedId,
 }: StudentCourseRequest): Promise<StudentCourseRequestResult> => {
+  const accessToken = sessionStorage.getItem('accessToken')
   const response = await fetch('/api/studentcourse/drop', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },
-    body: JSON.stringify({ studentId, courseOfferedId }),
+    body: JSON.stringify({ courseOfferedId }),
   })
 
   const result = await response.json().catch(() => null) as
@@ -72,7 +72,7 @@ export const dropStudentCourse = async ({
 
   if (!response.ok) {
     const detail = result && 'detail' in result ? result.detail : undefined
-    throw new Error(detail || `Unable to request course (HTTP ${response.status}).`)
+    throw new Error(detail || `Unable to drop course (HTTP ${response.status}).`)
   }
 
   return result as StudentCourseRequestResult
@@ -80,7 +80,6 @@ export const dropStudentCourse = async ({
 export const adminOverrideStudentCourse = async ({
   studentId,
   courseOfferedId,
-  adminId,
   statusId,
 }: AdminCourseRequest): Promise<StudentCourseRequestResult> => {
   const response = await fetch('/api/studentcourse/adminOverride', {
@@ -88,7 +87,7 @@ export const adminOverrideStudentCourse = async ({
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ studentId, courseOfferedId, adminId, statusId }),
+    body: JSON.stringify({ studentId, courseOfferedId, statusId }),
   })
 
   const result = await response.json().catch(() => null) as

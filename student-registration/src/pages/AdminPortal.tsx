@@ -13,7 +13,6 @@ import type { RequestCourseItemType } from '../types/RequestCourseItemType'
 
 
 export const AdminPortal = () => {
-  const userId = 5
   const [requests, setRequests] = useState<RequestCourseItemType[]>([])
   const [filteredRequests, setFilteredRequests] = useState<RequestCourseItemType[]>([])
   const [searchString, setSearchString] = useState('')
@@ -46,7 +45,7 @@ export const AdminPortal = () => {
     return () => {
       isActive = false
     }
-  }, [userId])
+  }, [])
 
   useEffect(() => {
     
@@ -78,7 +77,7 @@ export const AdminPortal = () => {
     setModalMessage(null)
 
     try {
-      const result = await adminOverrideStudentCourse({ studentId: studentId, courseOfferedId: courseOfferedId , adminId: userId, statusId: statusId})
+      const result = await adminOverrideStudentCourse({ studentId: studentId, courseOfferedId: courseOfferedId, statusId: statusId})
       setModalMessage({ title: 'Course Request', message: result.message })
 
       try {

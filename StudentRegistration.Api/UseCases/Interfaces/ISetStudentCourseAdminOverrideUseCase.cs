@@ -4,6 +4,6 @@ namespace StudentRegistration.Api.UseCases.Interfaces;
 
 public interface ISetStudentCourseAdminOverrideUseCase
 {
-    Task<StudentCourseRequestResultDto> SetStudentCourseAdminOverrideAsync(AdminStudentCourseOverrideDto studentCourseInfo);
+    Task<StudentCourseRequestResultDto> SetStudentCourseAdminOverrideAsync(AdminStudentCourseOverrideDto studentCourseInfo, int adminId);
 }
     

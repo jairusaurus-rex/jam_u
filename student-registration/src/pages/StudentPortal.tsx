@@ -15,7 +15,6 @@ import type { CourseItemType } from '../types/CourseItemType'
 import type { CourseFilters } from '../types/CourseFilters'
 
 export const StudentPortal = () => {
-  const userId = 1
   const [courses, setCourses] = useState<CourseItemType[]>([])
   const [semesters, setSemesters] = useState<string[]>([])
   const [filteredCourses, setFilteredCourses] = useState<CourseItemType[]>([])
@@ -64,7 +63,7 @@ export const StudentPortal = () => {
     return () => {
       isActive = false
     }
-  }, [userId])
+  }, []) // #!# run once the page is loaded
 
   useEffect(() => {
     const today = new Date()
@@ -129,7 +128,7 @@ export const StudentPortal = () => {
     setModalMessage(null)
 
     try {
-      const result = await requestStudentCourse({ studentId: userId, courseOfferedId: id })
+      const result = await requestStudentCourse({ courseOfferedId: id })
       setModalMessage({ title: 'Course Request', message: result.message })
       setCourses((currentCourses) =>
         currentCourses.map((course) =>
@@ -161,7 +160,7 @@ export const StudentPortal = () => {
     setModalMessage(null)
 
     try {
-      const result = await dropStudentCourse({ studentId: userId, courseOfferedId: id })
+      const result = await dropStudentCourse({courseOfferedId: id })
       setModalMessage({ title: 'Course Dropped', message: result.message })
       setCourses((currentCourses) =>
         currentCourses.map((course) =>

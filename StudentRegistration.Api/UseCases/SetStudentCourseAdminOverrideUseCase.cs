@@ -19,7 +19,7 @@ public sealed class SetStudentCourseAdminOverrideUseCase : ISetStudentCourseAdmi
         _logger = logger;
     }
 
-    public async Task<StudentCourseRequestResultDto> SetStudentCourseAdminOverrideAsync(AdminStudentCourseOverrideDto studentCourseInfo)
+    public async Task<StudentCourseRequestResultDto> SetStudentCourseAdminOverrideAsync(AdminStudentCourseOverrideDto studentCourseInfo, int adminId)
     {
         
 
@@ -31,7 +31,7 @@ public sealed class SetStudentCourseAdminOverrideUseCase : ISetStudentCourseAdmi
                 UserId = studentCourseInfo.StudentId,
                 CourseOfferingId = studentCourseInfo.CourseOfferedId,
                 StatusId = studentCourseInfo.StatusId,
-                SubmittedByUserId = studentCourseInfo.AdminId,
+                SubmittedByUserId = adminId,
                 CreatedAt = DateTime.UtcNow
             };
             await _studentCourseDbAccess.CreateAsync(newStudentCourse);
@@ -48,7 +48,7 @@ public sealed class SetStudentCourseAdminOverrideUseCase : ISetStudentCourseAdmi
                 "Failed to create the course change for student {StudentId} and course offering {CourseOfferingId} by admin {adminId}.",
                 studentCourseInfo.StudentId,
                 studentCourseInfo.CourseOfferedId,
-                studentCourseInfo.AdminId);
+                adminId);
             return new StudentCourseRequestResultDto
             {
                 Success = false,

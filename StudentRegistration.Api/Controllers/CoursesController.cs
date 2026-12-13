@@ -24,8 +24,7 @@ public sealed class CoursesController : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<CourseListDto>>> GetCoursesByUserId()
     {
-        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||
-            userId <= 0)
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||  userId <= 0)
         {
             return Unauthorized(new ProblemDetails
             {
