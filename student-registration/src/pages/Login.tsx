@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
 import { loginUser } from '../services/authService'
+import logoImage from "../assets/JaMCrest.png";
+
 
 export const Login = () => {
   const navigate = useNavigate()
@@ -50,9 +52,7 @@ export const Login = () => {
         >
           <div className="mb-8">
             
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-              Enter your account details to continue.
-            </p>
+            <img src={logoImage} alt="" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
