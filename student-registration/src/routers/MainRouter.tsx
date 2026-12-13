@@ -1,15 +1,13 @@
 import { createBrowserRouter } from "react-router-dom";
-import App from "../App";
+import { Login } from "../pages/Login";
 import { StudentPortal } from "../pages/StudentPortal";
 import { AdminPortal } from "../pages/AdminPortal";
 
 
 const MainRouter = createBrowserRouter([
     {
-
-
         path: "/",
-        element: <App />
+        element: <Login />
     },
     {
         path: "/student-portal",
