@@ -124,7 +124,7 @@ export const RequestCourseCard = ({ request, adminOverride }: RequestCourseCardP
     <section className="mt-auto  border-t border-slate-200 pt-3 dark:border-slate-700">
       <div className="grid grid-cols-2 gap-1 sm:gap-2 md:gap-3 lg:gap-3 xl:gap-4">
         <button
-          className="w-full rounded-lg p-2 text-sm font-semibold transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 bg-gray-100 text-gray-800 dark:bg-gray-950 dark:text-gray-200"
+          className="w-full rounded-lg p-2 text-sm font-semibold transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
           onClick={() => adminOverride(request.offeringId, request.studentId, registrationStatusCodesENUM.REJECTED)}
         >
           Reject

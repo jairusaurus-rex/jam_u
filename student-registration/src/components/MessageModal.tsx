@@ -22,10 +22,11 @@ export const MessageModal = ({
         <h2
           id="message-modal-title"
           className={`text-lg font-semibold
-            ${isSuccess ? " text-green-600 " : " text-red-600 "}
+            ${isSuccess ? " text-green-600 " : " text-red-600 dark:text-red-400 "}
             `}
         >
-          {title} - {isSuccess}
+          {title}
+          {isSuccess !== undefined && ` - ${isSuccess ? 'Success' : 'Failed'}`}
         </h2>
         <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">
           {message}
