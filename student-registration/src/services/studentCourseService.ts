@@ -24,7 +24,6 @@ export const getCourseRequests = async (): Promise<RequestCourseItemType[]> => {
   }
 
   const courses: RequestCourseItemType[] = await response.json()
-  console.log(`Course requests:`, courses)
   return courses
 }
 
