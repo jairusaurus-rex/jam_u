@@ -7,6 +7,7 @@ import { MessageModal } from '../components/MessageModal'
 import { RequestCourseCard } from '../components/RequestCourseCard'
 import { adminOverrideStudentCourse, getCourseRequests } from '../services/studentCourseService'
 import type { RequestCourseItemType } from '../types/RequestCourseItemType'
+import PapeHeader from '../components/PageHearder'
 
 
 export const AdminPortal = () => {
@@ -103,17 +104,9 @@ export const AdminPortal = () => {
   }
   return (
     <>
-    <LoadingOverlay
-      isLoading={isLoading}
-    />
+    <LoadingOverlay isLoading={isLoading} />
+    <PapeHeader title="Admin Portal" />
     <main className="mx-auto w-full max-w-7xl px-4 py-8 text-left sm:px-6 lg:px-8">
-      <header className="mb-4 flex items-center justify-between gap-4">
-        <h1 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">
-          Admin Portal
-        </h1>
-        <LogoutButton />
-      </header>
-
       <section
         aria-label="Course filters"
         className="m-2 gap-2 grid grid-cols-1 gap-4"

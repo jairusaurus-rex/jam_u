@@ -189,10 +189,8 @@ export const StudentPortal = () => {
 
   return (
     <>
-    <LoadingOverlay
-      isLoading={isLoading}
-    />
-      <PapeHeader title="Student Portal" />
+    <LoadingOverlay isLoading={isLoading} />
+    <PapeHeader title="Student Portal" />
     <main className="mx-auto w-full max-w-7xl px-4 py-8 text-left sm:px-6 lg:px-8">
 
       <section
