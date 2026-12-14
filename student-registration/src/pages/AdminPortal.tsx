@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
-import { LogoutButton } from '../components/LogoutButton'
 import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
 import { RequestCourseCard } from '../components/RequestCourseCard'
