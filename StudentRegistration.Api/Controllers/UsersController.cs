@@ -44,10 +44,10 @@ public sealed class UsersController : ControllerBase
 
     [HttpGet]
     [Authorize]
-    [ProducesResponseType<IEnumerable<CourseListDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IEnumerable<CourseListDto>>> GetUserInfo()
+    public async Task<ActionResult<UserDto>> GetUserInfo()
     {
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||  userId <= 0)
         {
@@ -61,14 +61,14 @@ public sealed class UsersController : ControllerBase
 
         try
         {
-            var courses = await _getUserInfoByUserId.GetUserInfoByUserIdAsync(userId);
-            return Ok(courses);
+            var user = await _getUserInfoByUserId.GetUserInfoByUserIdAsync(userId);
+            return Ok(user);
         }
         catch (Exception)
         {
             return Problem(
                 statusCode: StatusCodes.Status500InternalServerError,
-                title: "Unable to retrieve courses.");
+                title: "Unable to retrieve user information.");
         }
     }
 }
