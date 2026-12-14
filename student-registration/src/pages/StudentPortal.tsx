@@ -136,7 +136,6 @@ export const StudentPortal = () => {
 
     try {
       const result = await requestStudentCourse({ courseOfferedId: id })
-            console.log('requested***********', result);
 
       setModalMessage({ title: 'Course Request', message: result.message, isSuccess: result.success })
       setCourses((currentCourses) =>
@@ -178,7 +177,6 @@ export const StudentPortal = () => {
 
     try {
       const result = await dropStudentCourse({courseOfferedId: id })
-      console.log('dropped***********', result);
       setModalMessage({ title: 'Course Dropped', message: result.message, isSuccess: result.success })
       setCourses((currentCourses) =>
         currentCourses.map((course) =>
