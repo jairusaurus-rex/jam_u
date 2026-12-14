@@ -6,8 +6,16 @@ import { MessageModal } from '../components/MessageModal'
 import { RequestCourseCard } from '../components/RequestCourseCard'
 import { adminOverrideStudentCourse, getCourseRequests } from '../services/studentCourseService'
 import type { RequestCourseItemType } from '../types/RequestCourseItemType'
+import { registrationStatusCodesENUM, registrationStatusesENUM } from '../types/Enum'
 import PapeHeader from '../components/PageHearder'
 
+const registrationStatusLabels: Record<number, string> = {
+  [registrationStatusCodesENUM.REQUESTED]: registrationStatusesENUM.REQUESTED,
+  [registrationStatusCodesENUM.REJECTED]: registrationStatusesENUM.REJECTED,
+  [registrationStatusCodesENUM.ACCEPTED]: registrationStatusesENUM.ACCEPTED,
+  [registrationStatusCodesENUM.PASSED]: registrationStatusesENUM.PASSED,
+  [registrationStatusCodesENUM.DROPPED]: registrationStatusesENUM.DROPPED,
+}
 
 export const AdminPortal = () => {
   const [requests, setRequests] = useState<RequestCourseItemType[]>([])
@@ -77,7 +85,12 @@ export const AdminPortal = () => {
 
     try {
       const result = await adminOverrideStudentCourse({ studentId: studentId, courseOfferedId: courseOfferedId, statusId: statusId})
-      setModalMessage({ title: 'Course Request', message: result.message, isSuccess: result.success })
+      const attemptedStatus = registrationStatusLabels[statusId] ?? `Unknown status (${statusId})`
+      setModalMessage({
+        title: 'Course Request',
+        message: `Attempted status: ${attemptedStatus}. ${result.message}`,
+        isSuccess: result.success,
+      })
 
       try {
         const refreshedRequests = await getCourseRequests()
