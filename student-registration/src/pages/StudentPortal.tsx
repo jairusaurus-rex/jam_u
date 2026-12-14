@@ -25,7 +25,7 @@ export const StudentPortal = () => {
     search: '',
   })
   const [isLoading, setIsLoading] = useState(true)
-  const [modalMessage, setModalMessage] = useState<{ title: string; message: string } | null>(null)
+  const [modalMessage, setModalMessage] = useState<{ title: string; message: string, isSuccess: boolean } | null>(null)
   const initialLoadRef = useRef<Promise<CourseItemType[]> | null>(null)
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export const StudentPortal = () => {
           requestError instanceof Error ? requestError.message : 'An unexpected error occurred.'
         console.error('Failed to load courses:', requestError)
         if (isActive) {
-          setModalMessage({ title: 'Error', message })
+          setModalMessage({ title: 'Error', message, isSuccess: false })
         }
       })
       .finally(() => {
@@ -123,7 +123,6 @@ export const StudentPortal = () => {
   }, [courses, filters])
 
   const handleRequestCourse = async (id: number) => {
-    console.log("############",id)
     if (isLoading) return
 
     setIsLoading(true)
@@ -131,7 +130,9 @@ export const StudentPortal = () => {
 
     try {
       const result = await requestStudentCourse({ courseOfferedId: id })
-      setModalMessage({ title: 'Course Request', message: result.message })
+            console.log('requested***********', result);
+
+      setModalMessage({ title: 'Course Request', message: result.message, isSuccess: result.success })
       setCourses((currentCourses) =>
         currentCourses.map((course) =>
           course.offeringId === id
@@ -149,7 +150,7 @@ export const StudentPortal = () => {
           ? requestError.message
           : 'Unable to request this course.'
       console.error('Failed to request course:', requestError)
-      setModalMessage({ title: 'Course Request Failed', message })
+      setModalMessage({ title: 'Course Request Failed', message, isSuccess: false })
     } finally {
       setIsLoading(false)
     }
@@ -163,7 +164,8 @@ export const StudentPortal = () => {
 
     try {
       const result = await dropStudentCourse({courseOfferedId: id })
-      setModalMessage({ title: 'Course Dropped', message: result.message })
+      console.log('dropped***********', result);
+      setModalMessage({ title: 'Course Dropped', message: result.message, isSuccess: result.success })
       setCourses((currentCourses) =>
         currentCourses.map((course) =>
           course.offeringId === id
@@ -181,7 +183,7 @@ export const StudentPortal = () => {
           ? requestError.message
           : 'Unable to request this course.'
       console.error('Failed to request course:', requestError)
-      setModalMessage({ title: 'Course Request Failed', message })
+      setModalMessage({ title: 'Course Request Failed', message, isSuccess: false })
     } finally {
       setIsLoading(false)
     }
@@ -304,6 +306,7 @@ export const StudentPortal = () => {
         <MessageModal
           title={modalMessage.title}
           message={modalMessage.message}
+          isSuccess={modalMessage.isSuccess}
           onClose={() => setModalMessage(null)}
         />
       )}

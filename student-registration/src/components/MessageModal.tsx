@@ -1,12 +1,14 @@
 type MessageModalProps = {
   message: string
   title?: string
+  isSuccess?: boolean
   onClose: () => void
 }
 
 export const MessageModal = ({
   message,
   title = 'Message',
+  isSuccess,
   onClose,
 }: MessageModalProps) => {
   return (
@@ -19,9 +21,11 @@ export const MessageModal = ({
       <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl dark:bg-slate-800">
         <h2
           id="message-modal-title"
-          className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+          className={`text-lg font-semibold
+            ${isSuccess ? " text-green-600 " : " text-red-600 "}
+            `}
         >
-          {title}
+          {title} - {isSuccess}
         </h2>
         <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">
           {message}

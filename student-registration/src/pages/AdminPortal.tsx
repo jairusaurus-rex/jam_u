@@ -14,7 +14,7 @@ export const AdminPortal = () => {
   const [filteredRequests, setFilteredRequests] = useState<RequestCourseItemType[]>([])
   const [searchString, setSearchString] = useState('')
   const [isLoading, setIsLoading] = useState(true)
-  const [modalMessage, setModalMessage] = useState<{ title: string; message: string } | null>(null)
+  const [modalMessage, setModalMessage] = useState<{ title: string; message: string, isSuccess: boolean } | null>(null)
   const initialLoadRef = useRef<Promise<RequestCourseItemType[]> | null>(null)
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export const AdminPortal = () => {
           requestError instanceof Error ? requestError.message : 'An unexpected error occurred.'
         console.error('Failed to load courses:', requestError)
         if (isActive) {
-          setModalMessage({ title: 'Error', message })
+          setModalMessage({ title: 'Error', message, isSuccess: false })
         }
       })
       .finally(() => {
@@ -77,7 +77,7 @@ export const AdminPortal = () => {
 
     try {
       const result = await adminOverrideStudentCourse({ studentId: studentId, courseOfferedId: courseOfferedId, statusId: statusId})
-      setModalMessage({ title: 'Course Request', message: result.message })
+      setModalMessage({ title: 'Course Request', message: result.message, isSuccess: result.success })
 
       try {
         const refreshedRequests = await getCourseRequests()
@@ -88,7 +88,7 @@ export const AdminPortal = () => {
             ? refreshError.message
             : 'Unable to refresh the course requests.'
         console.error('Failed to refresh course requests:', refreshError)
-        setModalMessage({ title: 'Course Request Updated', message: `The request was updated, but the list could not be refreshed. ${message}` })
+        setModalMessage({ title: 'Course Request Updated', message: `The request was updated, but the list could not be refreshed. ${message}`, isSuccess: false })
       }
     } catch (requestError: unknown) {
       const message =
@@ -96,7 +96,7 @@ export const AdminPortal = () => {
           ? requestError.message
           : 'Unable to request this course.'
       console.error('Failed to request course:', requestError)
-      setModalMessage({ title: 'Course Request Failed', message })
+      setModalMessage({ title: 'Course Request Failed', message, isSuccess: false })
     } finally {
       setIsLoading(false)
     }
@@ -144,6 +144,7 @@ export const AdminPortal = () => {
         <MessageModal
           title={modalMessage.title}
           message={modalMessage.message}
+          isSuccess={modalMessage.isSuccess}
           onClose={() => setModalMessage(null)}
         />
       )}
