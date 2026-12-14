@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { CourseCard } from '../components/CourseCard'
+import { ConfirmationModal } from '../components/ConfirmationModal'
 import { LoadingOverlay } from '../components/LoadingOverlay'
 import { MessageModal } from '../components/MessageModal'
 import { getCoursesByUserId } from '../services/coursesService'
@@ -26,6 +27,11 @@ export const StudentPortal = () => {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [modalMessage, setModalMessage] = useState<{ title: string; message: string, isSuccess: boolean } | null>(null)
+  const [pendingConfirmation, setPendingConfirmation] = useState<{
+    title: string
+    message: string
+    onConfirm: () => void
+  } | null>(null)
   const initialLoadRef = useRef<Promise<CourseItemType[]> | null>(null)
 
   useEffect(() => {
@@ -122,7 +128,7 @@ export const StudentPortal = () => {
     setFilteredCourses(filteredCourses)
   }, [courses, filters])
 
-  const handleRequestCourse = async (id: number) => {
+  const executeRequestCourse = async (id: number) => {
     if (isLoading) return
 
     setIsLoading(true)
@@ -156,7 +162,15 @@ export const StudentPortal = () => {
     }
   }
 
-  const handleDropCourse = async (id: number) => {
+  const handleRequestCourse = (id: number) => {
+    setPendingConfirmation({
+      title: 'Confirm Course Request',
+      message: 'Are you sure you want to request this course?',
+      onConfirm: () => { void executeRequestCourse(id) },
+    })
+  }
+
+  const executeDropCourse = async (id: number) => {
     if (isLoading) return
 
     setIsLoading(true)
@@ -187,6 +201,14 @@ export const StudentPortal = () => {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const handleDropCourse = (id: number) => {
+    setPendingConfirmation({
+      title: 'Confirm Course Drop',
+      message: 'Are you sure you want to drop this course?',
+      onConfirm: () => { void executeDropCourse(id) },
+    })
   }
 
   return (
@@ -308,6 +330,18 @@ export const StudentPortal = () => {
           message={modalMessage.message}
           isSuccess={modalMessage.isSuccess}
           onClose={() => setModalMessage(null)}
+        />
+      )}
+      {pendingConfirmation && (
+        <ConfirmationModal
+          title={pendingConfirmation.title}
+          message={pendingConfirmation.message}
+          onCancel={() => setPendingConfirmation(null)}
+          onConfirm={() => {
+            const confirmation = pendingConfirmation
+            setPendingConfirmation(null)
+            confirmation.onConfirm()
+          }}
         />
       )}
       { filteredCourses.length > 0 && (

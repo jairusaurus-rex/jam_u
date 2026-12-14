@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { LoadingOverlay } from '../components/LoadingOverlay'
+import { ConfirmationModal } from '../components/ConfirmationModal'
 import { MessageModal } from '../components/MessageModal'
 import { RequestCourseCard } from '../components/RequestCourseCard'
 import { adminOverrideStudentCourse, getCourseRequests } from '../services/studentCourseService'
@@ -23,6 +24,11 @@ export const AdminPortal = () => {
   const [searchString, setSearchString] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [modalMessage, setModalMessage] = useState<{ title: string; message: string, isSuccess: boolean } | null>(null)
+  const [pendingConfirmation, setPendingConfirmation] = useState<{
+    title: string
+    message: string
+    onConfirm: () => void
+  } | null>(null)
   const initialLoadRef = useRef<Promise<RequestCourseItemType[]> | null>(null)
 
   useEffect(() => {
@@ -77,7 +83,7 @@ export const AdminPortal = () => {
 
   }, [requests, searchString])
 
-  const handleOverride = async (courseOfferedId: number, studentId: number, statusId: number) => {
+  const executeOverride = async (courseOfferedId: number, studentId: number, statusId: number) => {
     if (isLoading) return
     
     setIsLoading(true)
@@ -114,6 +120,16 @@ export const AdminPortal = () => {
       setIsLoading(false)
     }
   }
+
+  const handleOverride = (courseOfferedId: number, studentId: number, statusId: number) => {
+    const attemptedStatus = registrationStatusLabels[statusId] ?? `Unknown status (${statusId})`
+    setPendingConfirmation({
+      title: 'Confirm Course Request Update',
+      message: `Are you sure you want to mark this course request as ${attemptedStatus.toLowerCase()}?`,
+      onConfirm: () => { void executeOverride(courseOfferedId, studentId, statusId) },
+    })
+  }
+
   return (
     <>
     <LoadingOverlay isLoading={isLoading} />
@@ -159,6 +175,18 @@ export const AdminPortal = () => {
           message={modalMessage.message}
           isSuccess={modalMessage.isSuccess}
           onClose={() => setModalMessage(null)}
+        />
+      )}
+      {pendingConfirmation && (
+        <ConfirmationModal
+          title={pendingConfirmation.title}
+          message={pendingConfirmation.message}
+          onCancel={() => setPendingConfirmation(null)}
+          onConfirm={() => {
+            const confirmation = pendingConfirmation
+            setPendingConfirmation(null)
+            confirmation.onConfirm()
+          }}
         />
       )}
       { filteredRequests.length > 0 && (
