@@ -32,6 +32,7 @@ public sealed class CourseOfferingDbAccess : ICourseOfferingDbAccess
                 .Take(1))
             .ThenInclude(studentCourse => studentCourse.Status)
             .OrderBy(co => co.StartDate)
+            .ThenBy(co => co.Course.CourseNumber)
             .ToListAsync();
 
         return offerings.Select(offering => new CourseListDto
