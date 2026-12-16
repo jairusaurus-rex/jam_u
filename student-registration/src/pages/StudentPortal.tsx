@@ -111,6 +111,8 @@ export const StudentPortal = () => {
 
       if (sortBy === 'name') {
         comparison = a.name.localeCompare(b.name)
+      } else if (sortBy === 'course-number') {
+        comparison = a.courseNumber.localeCompare(b.courseNumber)
       } else if (sortBy === 'department') {
         comparison = a.department.localeCompare(b.department)
       } else if (sortBy === 'semester') {
@@ -287,6 +289,8 @@ export const StudentPortal = () => {
             <option value="semester-desc">Semester Desc</option>
             <option value="name">Name</option>
             <option value="name-desc">Name Desc</option>
+            <option value="course-number">Course Number</option>
+            <option value="course-number-desc">Course Number Desc</option>
             <option value="department">Department</option>
             <option value="department-desc">Department Desc</option>
           </select>
