@@ -27,6 +27,7 @@ public sealed class GetCoursesByUserIdUseCase : IGetCoursesByUserIdUseCase
             List<string> passedCourseNumbers = courses.Where(course => course.StatusId == (int)RegistrationStatusCodeENUM.Passed).Select(course => course.CourseNumber).ToList();
             List<string> rejectedCourseNumbers = courses.Where(course => course.StatusId == (int)RegistrationStatusCodeENUM.Rejected).Select(course => course.CourseNumber).ToList();
             List<string> acceptedCourseNumbers = courses.Where(course => course.StatusId == (int)RegistrationStatusCodeENUM.Accepted).Select(course => course.CourseNumber).ToList();
+            List<string> requestedCourseNumbers = courses.Where(course => course.StatusId == (int)RegistrationStatusCodeENUM.Requested).Select(course => course.CourseNumber).ToList();
 
             foreach (var course in courses)
             {
@@ -41,6 +42,10 @@ public sealed class GetCoursesByUserIdUseCase : IGetCoursesByUserIdUseCase
                 if(acceptedCourseNumbers.Contains(course.CourseNumber) && course.StatusId != (int)RegistrationStatusCodeENUM.Accepted)
                 {
                     course.Status = "Already Accepted";
+                }
+                if(requestedCourseNumbers.Contains(course.CourseNumber) && course.StatusId != (int)RegistrationStatusCodeENUM.Requested)
+                {
+                    course.Status = "Already Requested";
                 }
 
                 foreach (var prerequisite in course.Prerequisites)
