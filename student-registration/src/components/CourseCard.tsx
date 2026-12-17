@@ -3,11 +3,12 @@ import { registrationStatusCodesENUM } from '../types/Enum';
 
 interface CourseCardProps {
   course: CourseItemType,
+  overRideButtonHidden: boolean
   requestCourse: (id: number) => void;
   dropCourse: (id: number) => void;
 }
 
-export const CourseCard = ({ course, requestCourse, dropCourse }: CourseCardProps) => {
+export const CourseCard = ({ course, overRideButtonHidden, requestCourse, dropCourse }: CourseCardProps) => {
   const statusColors: Record<string, string> = {
     passed: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
     alreadypassed: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
@@ -83,8 +84,10 @@ export const CourseCard = ({ course, requestCourse, dropCourse }: CourseCardProp
 
       <div className="mt-auto pt-4">
         {
-        //true && 
-        (course.startDate && new Date(course.startDate) > new Date() && (course.status === '' || course.statusId === registrationStatusCodesENUM.DROPPED) && course.prerequisites.every((p) => p.isPassed)) &&
+          (
+             overRideButtonHidden ||
+             (course.startDate && new Date(course.startDate) > new Date() && (course.status === '' || course.statusId === registrationStatusCodesENUM.DROPPED) && course.prerequisites.every((p) => p.isPassed))           
+          )&&
         <button
           className="w-full rounded-lg p-2 text-sm font-semibold transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200"
           onClick={() => requestCourse(course.offeringId)}
@@ -93,8 +96,10 @@ export const CourseCard = ({ course, requestCourse, dropCourse }: CourseCardProp
         </button>
         }
         {
-        //true && 
-        (course.statusId === registrationStatusCodesENUM.REQUESTED  || course.statusId === registrationStatusCodesENUM.REJECTED || course.statusId === registrationStatusCodesENUM.ACCEPTED) && course.prerequisites.every((p) => p.isPassed) &&
+          (
+            overRideButtonHidden ||
+            (course.statusId === registrationStatusCodesENUM.REQUESTED  || course.statusId === registrationStatusCodesENUM.REJECTED || course.statusId === registrationStatusCodesENUM.ACCEPTED) && course.prerequisites.every((p) => p.isPassed)           
+          ) && 
         <button 
         className="mt-1 w-full rounded-lg p-2 text-sm font-semibold transition hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 bg-yellow-100 text-yellow-800 dark:bg-yellow-600 dark:text-yellow-100"
         onClick={() => dropCourse(course.offeringId)}

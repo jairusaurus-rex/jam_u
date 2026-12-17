@@ -26,6 +26,7 @@ export const StudentPortal = () => {
     search: '',
   })
   const [isLoading, setIsLoading] = useState(true)
+  const [overRideButtonHidden, setOverRideButtonHidden] = useState(false)
   const [modalMessage, setModalMessage] = useState<{ title: string; message: string, isSuccess: boolean } | null>(null)
   const [pendingConfirmation, setPendingConfirmation] = useState<{
     title: string
@@ -352,12 +353,23 @@ export const StudentPortal = () => {
             <CourseCard
               key={`${filteredCourse.offeringId}-${filteredCourse.year}-${filteredCourse.semester}-${filteredCourse.startDate ?? 'undated'}-${index}`}
               course={filteredCourse}
+              overRideButtonHidden={overRideButtonHidden}
               requestCourse={handleRequestCourse}
               dropCourse={handleDropCourse}
             />
           ))}
         </div>
       )}
+      <div className=' m-30 p-30'>
+
+      </div>
+      <input 
+        className=' m-30'
+        type="checkbox" 
+        checked={overRideButtonHidden}
+            onChange={(event) =>
+              setOverRideButtonHidden(!overRideButtonHidden)
+            }></input>
     </main>
     </>
   )
