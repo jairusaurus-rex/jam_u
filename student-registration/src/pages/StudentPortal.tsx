@@ -367,7 +367,7 @@ export const StudentPortal = () => {
         className=' m-30'
         type="checkbox" 
         checked={overRideButtonHidden}
-            onChange={(event) =>
+            onChange={() =>
               setOverRideButtonHidden(!overRideButtonHidden)
             }></input>
     </main>
