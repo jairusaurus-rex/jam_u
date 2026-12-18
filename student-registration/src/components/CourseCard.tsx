@@ -18,6 +18,7 @@ export const CourseCard = ({ course, overRideButtonHidden, requestCourse, dropCo
     requested: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-600 dark:text-yellow-200',
     alreadyrequested: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-600 dark:text-yellow-200',
     rejected: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
+    alreadyrejected: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
     dropped: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300',
   };
 
