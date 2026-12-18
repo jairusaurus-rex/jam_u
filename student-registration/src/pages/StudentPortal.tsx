@@ -140,18 +140,22 @@ export const StudentPortal = () => {
     try {
       const result = await requestStudentCourse({ courseOfferedId: id })
 
-      setModalMessage({ title: 'Course Request', message: result.message, isSuccess: result.success })
-      setCourses((currentCourses) =>
-        currentCourses.map((course) =>
-          course.offeringId === id
-            ? {
-                ...course,
-                status: registrationStatusesENUM.REQUESTED,
-                statusId: registrationStatusCodesENUM.REQUESTED,
-              }
-            : course,
-        ),
-      )
+      if (!result.success) {
+        setModalMessage({ title: 'Course Request Failed', message: result.message, isSuccess: false })
+        return
+      }
+
+      try {
+        setCourses(await getCoursesByUserId())
+        setModalMessage({ title: 'Course Request', message: result.message, isSuccess: true })
+      } catch (refreshError: unknown) {
+        console.error('Failed to refresh courses after request:', refreshError)
+        setModalMessage({
+          title: 'Course Request Succeeded',
+          message: `${result.message} The course list could not be refreshed. Reload the page to see the updated statuses.`,
+          isSuccess: false,
+        })
+      }
     } catch (requestError: unknown) {
       const message =
         requestError instanceof Error
@@ -180,18 +184,23 @@ export const StudentPortal = () => {
 
     try {
       const result = await dropStudentCourse({courseOfferedId: id })
-      setModalMessage({ title: 'Course Dropped', message: result.message, isSuccess: result.success })
-      setCourses((currentCourses) =>
-        currentCourses.map((course) =>
-          course.offeringId === id
-            ? {
-                ...course,
-                status: registrationStatusesENUM.DROPPED,
-                statusId: registrationStatusCodesENUM.DROPPED,
-              }
-            : course,
-        ),
-      )
+
+      if (!result.success) {
+        setModalMessage({ title: 'Course Drop Failed', message: result.message, isSuccess: false })
+        return
+      }
+
+      try {
+        setCourses(await getCoursesByUserId())
+        setModalMessage({ title: 'Course Dropped', message: result.message, isSuccess: true })
+      } catch (refreshError: unknown) {
+        console.error('Failed to refresh courses after drop:', refreshError)
+        setModalMessage({
+          title: 'Course Drop Succeeded',
+          message: `${result.message} The course list could not be refreshed. Reload the page to see the updated statuses.`,
+          isSuccess: false,
+        })
+      }
     } catch (requestError: unknown) {
       const message =
         requestError instanceof Error
